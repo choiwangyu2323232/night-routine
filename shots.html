@@ -20,5 +20,5 @@ setTimeout(()=>SET[q].forEach(([t,l,v,n])=>{const c=document.createElement("div"
   setTimeout(()=>{const d=w.document;if(d.documentElement.scrollWidth>390)bad.push(n+" 가로 넘침 "+d.documentElement.scrollWidth);
    d.querySelectorAll("button,select,label.set").forEach(b=>{const r=b.getBoundingClientRect();if(r.width&&(r.height<47.5||r.width<44)&&b.tagName!=="SELECT")bad.push(n+" 작은 단추 "+(b.textContent.trim().slice(0,12)||b.getAttribute("aria-label"))+" "+Math.round(r.width)+"×"+Math.round(r.height))});
    const p=d.getElementById("player");if(!p.hidden&&p.scrollHeight>p.clientHeight+1)bad.push(n+" 세로 넘침 "+p.scrollHeight+">"+p.clientHeight);
-   if(!p.hidden)d.getElementById("view").innerHTML="";document.title="시안 "+q+" | "+(bad.join(" / ")||"이상 없음")},300)},500)}),1200);
+   if(!p.hidden)d.getElementById("view").innerHTML="";document.title="시안 "+q+" | "+(bad.join(" / ")||"이상 없음")},300)},500)}),3200);
 </script>

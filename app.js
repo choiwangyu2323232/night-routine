@@ -153,7 +153,7 @@
     for (i = 1; i <= nd; i++) { var k = cur + "-" + (i < 10 ? "0" : "") + i, v = C.day(S, k); h += '<i class="' + (v === 2 ? "on" : v ? "part" : "") + (k === t && !v ? " now" : "") + '">' + i + "</i>"; }
     h += '</div><div class="key"><span><i class="f"></i>끝까지 한 날</span><span><i></i>일부만 한 날</span></div><p class="cap" style="margin-top:8px">새벽 4시까지는 전날로 셉니다.</p>';
     h += "<h2>설정</h2>";
-    h += '<label class="set"><span>화면</span>' + opts("theme", [["dark", "어둡게"], ["light", "밝게"], ["auto", "폰 설정대로"]]) + "</label>";
+    h += '<label class="set"><span>화면</span>' + opts("theme", [["light", "밝게"], ["dark", "어둡게"], ["auto", "폰 설정대로"]]) + "</label>";
     h += '<label class="set"><span>쉬는 시간</span>' + opts("rest", [[30, "30초"], [45, "45초"], [60, "60초"], [90, "90초"]]) + "</label>";
     h += '<label class="set"><span>운동 화면<small>동작 그림과 숫자 중 크게 볼 것</small></span>' + opts("layout", [["fig", "그림 크게"], ["num", "숫자 크게"]]) + "</label>";
     h += '<label class="set"><span>덤벨 옆으로 들기<small>여유 있는 날에 더하는 어깨 운동</small></span>' + opts("opt", [[false, "빼기"], [true, "넣기"]]) + "</label>";

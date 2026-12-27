@@ -13,7 +13,7 @@
   function today(now) { var d = new Date((now || new Date()).getTime()); d.setHours(d.getHours() - DAY_START); return key(d); }
   function isKey(k) { return typeof k === "string" && /^\d{4}-\d{2}-\d{2}$/.test(k); }
 
-  var DEF = { theme: "dark", sound: true, rest: 45, opt: false, mode: "full", layout: "fig" };
+  var DEF = { theme: "light", sound: true, rest: 45, opt: false, mode: "full", layout: "fig" };
 
   // 저장된 것(옛 판 것 포함)을 새 판이 쓰는 꼴로 맞춘다. 모르는 칸은 지우지 않는다.
   function open(raw, now) {
@@ -24,6 +24,8 @@
     v.log = v.log || {}; v.set = v.set || {};
     Object.keys(DEF).forEach(function (k) { if (v.set[k] === undefined) v.set[k] = DEF[k]; });
     roll(S, now);
+    // 옛 판에서 오늘 일부만 체크하고 넘어온 날도 달력에 남긴다
+    if (!v.log[S.date] && Object.keys(S.counts).some(function (id) { return M.MOVES[id] && S.counts[id] > 0; })) note(S);
     return S;
   }
   // 날이 바뀌면 오늘 센 것을 비운다. 하던 운동이 있으면 시작한 날에 붙여 둔다.

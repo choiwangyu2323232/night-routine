@@ -109,7 +109,7 @@
     M.BLOCKS.forEach(function (b) {
       b = b.filter(function (id) { return !M.MOVES[id].optional || set("opt"); }); if (!b.length) return;
       var head = names[b[0]], s = C.setsOf(S, b[0]);
-      if (head) h += (h.indexOf('class="blk"') > 0 ? "</div>" : "") + '<div class="blk"><div class="blk-h"><b>' + head + "</b><span>" + (b.length > 1 ? "둘을 번갈아 " + s + "세트" : s > 1 ? s + "세트" : "") + "</span></div>";
+      if (head) h += (h.indexOf('class="blk"') > 0 ? "</div>" : "") + '<div class="blk"><div class="blk-h"><b>' + head + "</b><span>" + (b.length > 1 ? (s > 1 ? "둘을 번갈아 " : "") + s + "세트씩" : s > 1 ? s + "세트" : "") + "</span></div>";
       b.forEach(function (id) {
         var x = C.at(S, id), d = C.done(S, id), c = C.count(S, id);
         h += '<button type="button" class="row' + (d ? " done" : "") + '" data-act="move" data-v="' + id + '"><span class="th">' + (x.fig ? svg(x.fig, 1) : '<div class="brth"></div>') + '</span><span class="tx"><span class="nm">' + x.name + '</span><span class="am">' +
@@ -234,7 +234,7 @@
     var g = P.g[P.k], el = g.sec - left;
     $("pbn").textContent = Math.ceil(left);
     if ($("pbr")) $("pbr").style.width = el / g.sec * 100 + "%";
-    if (g.lo && !P.lo && el >= g.lo) { P.lo = P.k + 1; tone(520, .12); buzz(80); $("plo").textContent = g.lo + "초를 넘겼습니다. 멈춰도 한 세트로 셉니다."; }
+    if (g.lo && !P.lo && el >= g.lo) { P.lo = P.k + 1; tone(520, .12); buzz(80); if (P.k === P.g.length - 1) { $("plo").textContent = g.lo + "초를 넘겼습니다. 멈춰도 한 세트로 셉니다."; document.querySelector('[data-p="tskip"]').textContent = "여기서 세트 끝"; } }
     if ($("orb")) $("orb").style.transform = "scale(" + (g.k === "in" ? .45 + .55 * ease(el / g.sec) : g.k === "out" ? 1 - .55 * ease(el / g.sec) : .45) + ")";
   }
 
@@ -263,7 +263,7 @@
       }
       h += '</div><div class="pa">';
       if (x.kind === "reps") h += '<button type="button" class="btn big" data-p="done">세트 끝</button><button type="button" class="lnk" data-p="skip">이 동작 건너뛰기</button>';
-      else h += '<button type="button" class="btn big ghost" data-p="pause">' + (P.paused ? "계속하기" : "멈추기") + '</button><button type="button" class="lnk" data-p="tskip">' + (x.kind === "hold" ? "여기서 세트 끝" : "이 동작 건너뛰기") + "</button>";
+      else h += '<button type="button" class="btn big ghost" data-p="pause">' + (P.paused ? "계속하기" : "멈추기") + '</button><button type="button" class="lnk" data-p="tskip">' + "이 동작 건너뛰기" + "</button>";
       h += "</div>";
     }
     p.innerHTML = h; animate();
@@ -275,7 +275,7 @@
     else if (a === "sound") { S.v3.set.sound = !set("sound"); save(); b.innerHTML = set("sound") ? IC.on : IC.off; b.setAttribute("aria-label", "소리 " + (set("sound") ? "끄기" : "켜기")); }
     else if (a === "done") stepDone(true);
     else if (a === "skip") skip();
-    else if (a === "tskip") { if (P.x.kind === "hold" && P.lo) stepDone(false); else skip(); }
+    else if (a === "tskip") { if (P.x.kind === "hold" && P.lo && P.k === P.g.length - 1) stepDone(false); else skip(); }
     else if (a === "next") work();
     else if (a === "p15" || a === "m15") { var d = a === "p15" ? 15 : -15; P.end += d * 1000; P.tot = Math.max(5, P.tot + d); if (P.end <= Date.now()) work(); else { P.c = null; tick(); } }
     else if (a === "yes" || a === "no") { var id = P.from.id; P.ans[id] = a === "yes"; C.top(S, id, a === "yes"); save(); b.parentNode.querySelectorAll("button").forEach(function (q) { q.setAttribute("aria-pressed", String(q === b)); }); }

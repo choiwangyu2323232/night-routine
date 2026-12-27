@@ -1,5 +1,5 @@
 // 오프라인에서도 열리도록 앱 파일을 저장해 둔다. 앱을 고칠 때마다 VERSION을 올리면 폰에 새 판이 반영된다.
-var VERSION = "v3-3";
+var VERSION = "v3-4";
 var CACHE = "night-routine-" + VERSION;
 var FILES = ["./", "index.html", "moves.js", "core.js", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "fonts/PretendardVariable.woff2"];
 

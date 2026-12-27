@@ -311,8 +311,8 @@
     });
   });
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) { if (P && P.g && P.g.length && P.ph === "work") hold(true); save(); return; }
-    if (P) { awake(); tick(); } else render();
+    if (document.hidden) { if (P && P.g && P.g.length && P.ph === "work") hold(true); return; }
+    if (P) { awake(); tick(); } else { if (!DEMO && ok) S = C.open(load()); render(); } // 다른 창에서 바뀐 기록을 덮어쓰지 않게 다시 읽는다
   });
 
   theme(); save(); history.replaceState(at, ""); render();

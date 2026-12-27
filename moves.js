@@ -156,7 +156,7 @@
       why: "당기는 운동은 맨몸으로 하기 어려워 밴드를 씁니다. 밴드로 해도 기구와 근력 증가가 비슷했습니다.", ref: "Lopes 2019 · Iversen 2017" },
     plank: { part: "근력", kind: "hold", sets: 2, area: "몸통", levels: [
         { name: "플랭크", lo: 20, hi: 30, fig: "plank" },
-        { name: "플랭크 45초", lo: 30, hi: 45, fig: "plank" },
+        { name: "오래 버티는 플랭크", lo: 30, hi: 45, fig: "plank" },
         { name: "무릎 대고 사이드 플랭크", lo: 15, hi: 25, side: 1, fig: "sideknee" },
         { name: "사이드 플랭크", lo: 15, hi: 25, side: 1, fig: "side" }],
       cue: ["엉덩이가 처지거나 솟지 않게 한 줄로 버팁니다.", "숨을 참지 않습니다."],

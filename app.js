@@ -319,7 +319,7 @@
   window.NR = { start: start, go: go, state: function () { return S; }, show: function (id, setN, ph) { // 시안 그림을 찍을 때만 쓴다
     if (!DEMO) return; start(); clearInterval(iv); P.i = P.st.findIndex(function (s) { return s.id === id && s.set === (setN || 1); });
     if (ph === "rest") { P.i--; P.x = C.at(S, cur().id); stepDone(true); clearInterval(iv); P.end = Date.now() + 32000; draw(); $("pbn").textContent = 32; $("pbr").style.width = "71%"; } else work();
-    clearInterval(iv); if (ph === "go") { P.k = 1; draw(); $("pbn").textContent = 28; $("pbr").style.width = "38%"; }
+    clearInterval(iv); if (ph === "go") { P.k = 1; draw(); if ($("pbr")) { $("pbn").textContent = 28; $("pbr").style.width = "38%"; } }
   } };
   if (!DEMO && "serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 })();

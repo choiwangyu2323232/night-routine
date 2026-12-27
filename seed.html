@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>기록 이어짐 확인</title><body style="font:16px/1.6 sans-serif"><pre id="o" style="white-space:pre-wrap"></pre>
+<iframe id="f" width="390" height="700"></iframe><script>
+const o=document.getElementById("o"),f=document.getElementById("f"),K="night-routine-v2",log=t=>o.textContent+=t+"\n",wait=n=>new Promise(r=>setTimeout(r,n));
+const open_=u=>new Promise(r=>{f.onload=()=>setTimeout(r,400);f.src=u});
+const T=(ok,t)=>log((ok?"맞음  ":"틀림  ")+t);
+(async()=>{
+ const S=new Date(),k=n=>{const d=new Date(S);d.setDate(d.getDate()-n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+ localStorage.setItem(K,JSON.stringify({levels:{squat:1},topDays:{squat:[k(3)]},history:[k(8),k(5),k(3)],date:k(3),counts:{catcow:1,squat:2}}));
+ await open_("old.html");let d=f.contentDocument;
+ // 옛 판에서 푸시업 단계를 하나 올리고 14개를 모두 누른다
+ const item=n=>[...d.querySelectorAll("li")].find(l=>l.textContent.includes(n));
+ item("무릎 푸시업").querySelector('[aria-label="단계 올리기"]').click();await wait(80);
+ [...item("스플릿 스쿼트").querySelectorAll("button")].find(b=>b.textContent.includes("상한 채움")).click();await wait(80);
+ for(let i=0;i<14;i++)for(let j=0;j<3;j++){const b=[...d.querySelectorAll("li")][i].querySelector("button");const n=+d.body.textContent.match(/(\d+)\s*\/\s*14 완료/)[1];if(n>i)break;b.click();await wait(40);}
+ const a=JSON.parse(localStorage.getItem(K));log("옛 판이 남긴 기록: "+JSON.stringify(a));
+ T(a.history.length===4,"옛 판에서 오늘까지 4일");
+ await open_("index.html");d=f.contentDocument;const b=JSON.parse(localStorage.getItem(K));
+ T(JSON.stringify(b.levels)===JSON.stringify(a.levels),"단계 그대로: "+JSON.stringify(b.levels));
+ T(JSON.stringify(b.history)===JSON.stringify(a.history),"한 날 그대로: "+b.history.join(", "));
+ T(JSON.stringify(b.topDays)===JSON.stringify(a.topDays),"횟수를 채운 날 그대로: "+JSON.stringify(b.topDays));
+ const txt=d.getElementById("view").textContent;T(/스플릿 스쿼트/.test(txt)&&/푸시업/.test(txt)&&!/무릎 푸시업/.test(txt),"새 판 화면에 올린 단계가 보임");
+ T(/다음 단계로 올릴 때/.test(txt),"이틀 채운 스쿼트에 올릴 때 표시");T(/마쳤습니다/.test(txt),"오늘 이미 한 것으로 셈");
+ d.querySelector('[data-tab="log"]').click();await wait(300);T(/모두4일/.test(d.getElementById("view").textContent),"기록 화면에 모두 4일");
+ await open_("old.html");d=f.contentDocument;T(/14\s*\/\s*14 완료/.test(d.body.textContent)&&/스플릿 스쿼트/.test(d.body.textContent),"옛 판으로 되돌려도 읽힘");
+ log("끝");localStorage.removeItem(K);
+})().catch(e=>log("멈춤: "+e.stack));
+</script>

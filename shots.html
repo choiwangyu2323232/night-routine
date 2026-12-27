@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>시안</title><style>
 body{margin:0;background:#8d8a84;font:600 22px/1 Pretendard,sans-serif;color:#fff;height:992px;overflow:hidden}@font-face{font-family:Pretendard;src:url(fonts/PretendardVariable.woff2);font-weight:45 920}
 #r{display:flex;gap:24px;padding:20px 24px}.c{width:390px}.c p{margin:0 0 14px;height:24px}iframe{border:0;width:390px;height:844px;display:block;border-radius:28px;background:#000}#e{position:fixed;left:8px;bottom:6px;font:12px sans-serif}
-</style><div id="r"></div><div id="e"></div><script>
+</style><div id="r" aria-hidden="true"></div><div id="e"></div><script>
 const SET={
  a:[["dark","fig","home","홈"],["dark","fig","rep","운동 중"],["dark","fig","rest","쉬는 시간"],["dark","fig","fin","끝 화면"]],
  b:[["dark","fig","log","기록"],["dark","fig","hold","버티기"],["dark","fig","ham","스트레칭"],["dark","fig","breath","마무리 호흡"]],
@@ -11,7 +11,7 @@ const SET={
  f:[["dark","fig","ask","쉬는 시간, 묻기"],["dark","fig","hip","고관절 앞"],["dark","fig","chest","가슴·어깨"],["dark","fig","row","밴드"]]};
 const q=new URLSearchParams(location.search).get("s")||"a";let bad=[];
 SET[q].forEach(([t,l,v,n])=>{const c=document.createElement("div");c.className="c";c.innerHTML="<p>"+n+"</p>";const f=document.createElement("iframe");f.src="index.html?demo&still&theme="+t+"&layout="+l;c.append(f);document.getElementById("r").append(c);
- f.onload=()=>setTimeout(()=>{const w=f.contentWindow,N=w.NR,S=N.state();
+ f.onload=()=>setTimeout(()=>{const w=f.contentWindow,N=w.NR,S=N.state();{const st=w.document.createElement("style");st.textContent="::-webkit-scrollbar{display:none}html{scrollbar-width:none}";w.document.head.append(st)}
   if(v==="rep")N.show("pushup",1);if(v==="rest")N.show("pushup",1,"rest");if(v==="ask")N.show("row",1,"rest"),N.show;if(v==="hold")N.show("plank",1,"go");if(v==="ham")N.show("ham",1,"go");if(v==="hip")N.show("hip",1,"go");if(v==="chest")N.show("chest",1,"go");if(v==="row")N.show("row",1);
   if(v==="breath"){N.show("breath",1,"go");w.document.getElementById("pbn").textContent=2;w.document.getElementById("orb").style.transform="scale(.8)";}
   if(v==="fin"){S.history.push(S.date);S.topDays.pushup=["2026-12-24",S.date];N.go({tab:"home",fin:{all:true,sec:1690,n:10,of:10}});}

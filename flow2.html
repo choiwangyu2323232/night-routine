@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>확인 중</title><body style="font:16px/1.6 sans-serif"><pre id="o" style="white-space:pre-wrap;float:left;width:900px"></pre>
+<iframe id="f" width="390" height="780"></iframe><script>
+const o=document.getElementById("o"),f=document.getElementById("f"),K="night-routine-v2",wait=n=>new Promise(r=>setTimeout(r,n));let bad=0;
+const T=(ok,t)=>{if(!ok)bad++;o.textContent+=(ok?"맞음  ":"틀림  ")+t+"\n"};
+(async()=>{
+ localStorage.removeItem(K);await new Promise(r=>{f.onload=()=>setTimeout(r,500);f.src="index.html"});
+ const w=f.contentWindow,d=()=>f.contentDocument,p=()=>d().getElementById("player"),c=s=>d().querySelector(s),st=()=>JSON.parse(localStorage.getItem(K)),name=()=>c("#player .pn")&&c("#player .pn").textContent;
+ w.addEventListener("error",e=>T(false,"오류 "+e.message));
+ const t0_=C=>C;
+ const g=new Date(Date.now()-4*36e5),tk=g.getFullYear()+"-"+String(g.getMonth()+1).padStart(2,"0")+"-"+String(g.getDate()).padStart(2,"0");
+ const h=st();h.counts={catcow:1,squat:2,pushup:2,bridge:2,row:2,plank:2,ham:1,hip:1,chest:1};localStorage.setItem(K,JSON.stringify(h));await new Promise(r=>{f.onload=()=>setTimeout(r,500);f.contentWindow.location.reload()});
+ c('[data-act="start"]').click();await wait(200);T(name()==="호흡","하나 남으면 그것부터");o.textContent+="호흡을 끝까지 재 봅니다(55초)\n";const t2=Date.now();while(!p().hidden&&Date.now()-t2<70000)await wait(200);T(Math.abs((Date.now()-t2)/1000-55)<3,"호흡 "+((Date.now()-t2)/1000).toFixed(1)+"초 뒤 끝 화면");
+ T(/끝까지 하셨습니다/.test(d().getElementById("view").textContent),"다 하면 끝까지");T(st().history.length===1&&st().v3.run===null,"그날이 기록에 들어감");
+ localStorage.removeItem(K);document.title="확인 끝, 틀림 "+bad;o.textContent+="끝. 틀림 "+bad+"개";
+})().catch(e=>{document.title="멈춤";o.textContent+="멈춤: "+e.stack});
+</script>

@@ -104,7 +104,7 @@
     });
     h += "</div></div>";
     var m0 = set("mode"), mins = {}; ["full", "short"].forEach(function (m) { S.v3.set.mode = m; mins[m] = C.minutes(S); }); S.v3.set.mode = m0;
-    if (!run) h += '<div class="seg" role="group" aria-label="길이"><button type="button" data-act="mode" data-v="full" aria-pressed="' + (m0 === "full") + '">전체 약 ' + mins.full + '분</button><button type="button" data-act="mode" data-v="short" aria-pressed="' + (m0 === "short") + '">짧게 약 ' + mins.short + "분</button></div>";
+    h += '<div class="seg" role="group" aria-label="길이"><button type="button" data-act="mode" data-v="full" aria-pressed="' + (m0 === "full") + '">전체 약 ' + mins.full + '분</button><button type="button" data-act="mode" data-v="short" aria-pressed="' + (m0 === "short") + '">짧게 약 ' + mins.short + "분</button></div>";
     var names = { catcow: "준비", squat: "근력 1", bridge: "근력 2", plank: "몸통", dumbbell: "선택", ham: "유연성", breath: "마무리" };
     M.BLOCKS.forEach(function (b) {
       b = b.filter(function (id) { return !M.MOVES[id].optional || set("opt"); }); if (!b.length) return;

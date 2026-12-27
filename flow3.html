@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>확인 중</title><body style="font:16px/1.6 sans-serif"><pre id="o" style="white-space:pre-wrap;float:left;width:900px"></pre>
+<iframe id="f" width="390" height="780"></iframe><script>
+const o=document.getElementById("o"),f=document.getElementById("f"),K="night-routine-v2",wait=n=>new Promise(r=>setTimeout(r,n));let bad=0;
+const T=(ok,t)=>{if(!ok)bad++;o.textContent+=(ok?"맞음  ":"틀림  ")+t+"\n"};
+(async()=>{
+ localStorage.removeItem(K);await new Promise(r=>{f.onload=()=>setTimeout(r,500);f.src="index.html"});
+ const w=f.contentWindow,d=()=>f.contentDocument,p=()=>d().getElementById("player"),c=s=>d().querySelector(s),st=()=>JSON.parse(localStorage.getItem(K)),name=()=>c("#player .pn")&&c("#player .pn").textContent;
+ w.addEventListener("error",e=>T(false,"오류 "+e.message));
+ const t0_=C=>C;
+ const g=new Date(Date.now()-4*36e5),tk=g.getFullYear()+"-"+String(g.getMonth()+1).padStart(2,"0")+"-"+String(g.getDate()).padStart(2,"0");
+ const h=st();h.counts={catcow:1,squat:2,pushup:2,bridge:2,row:2,plank:2,ham:1,hip:1,chest:1};localStorage.setItem(K,JSON.stringify(h));await new Promise(r=>{f.onload=()=>setTimeout(r,500);f.contentWindow.location.reload()});
+ const h2=st();h2.levels={plank:3};h2.counts={catcow:1,squat:2,pushup:2,bridge:2,row:2};localStorage.setItem(K,JSON.stringify(h2));await new Promise(r=>{f.onload=()=>setTimeout(r,500);f.contentWindow.location.reload()});
+ c('[data-act="start"]').click();await wait(200);T(name()==="사이드 플랭크","사이드 플랭크부터: "+name());T(c('[data-p="tskip"]').textContent==="이 동작 건너뛰기","처음에는 건너뛰기로 보임");
+ const t9=Date.now();const lab=()=>c('[data-p="tskip"]')&&c('[data-p="tskip"]').textContent;await wait(22500);T(lab()==="이 동작 건너뛰기","왼쪽만 넘기면 아직 건너뛰기");
+ while(lab()!=="여기서 세트 끝"&&Date.now()-t9<60000)await wait(200);T(Date.now()-t9>48000&&Date.now()-t9<54000,"오른쪽 15초를 넘기면 세트 끝으로 바뀜 "+((Date.now()-t9)/1000).toFixed(1)+"초");
+ c('[data-p="tskip"]').click();await wait(200);T(st().counts.plank===1&&p().classList.contains("rest"),"그때 누르면 한 세트로 셈");
+ localStorage.removeItem(K);document.title="확인 끝, 틀림 "+bad;o.textContent+="끝. 틀림 "+bad+"개";
+})().catch(e=>{document.title="멈춤";o.textContent+="멈춤: "+e.stack});
+</script>

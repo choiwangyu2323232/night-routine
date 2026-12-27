@@ -1,14 +1,14 @@
 {
   "name": "홈트 나이트 루틴",
   "short_name": "나이트 루틴",
-  "description": "근력과 유연성을 위한 저녁 홈트 체크리스트",
+  "description": "근력과 유연성을 위한 자기 전 홈트. 시작을 누르면 따라 하는 화면",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#eceef6",
-  "theme_color": "#1c2340",
+  "background_color": "#171512",
+  "theme_color": "#171512",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

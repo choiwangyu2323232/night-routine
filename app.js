@@ -3,6 +3,7 @@
   "use strict";
   var M = window.NRM, C = window.NRC, $ = function (id) { return document.getElementById(id); };
   var Q = new URLSearchParams(location.search), DEMO = Q.has("demo"); // ?demo: 폰 기록을 읽지도 쓰지도 않는 구경용
+  var STILL = Q.has("still"); // 그림을 멈춰 두고 찍을 때
   var ok = true, S;
 
   function load() {
@@ -44,8 +45,8 @@
   }
   function animate() {
     figs = [].slice.call(document.querySelectorAll("[data-fig]")).filter(function (e) { return e.offsetParent !== null || e.getBoundingClientRect().width; });
-    figs.forEach(function (e) { e._f = M.FIG[e.dataset.fig]; e._t0 = performance.now(); if (still || DEMO) e.innerHTML = M.draw(e._f, 1); });
-    cancelAnimationFrame(raf); if (figs.length && !still && !DEMO) raf = requestAnimationFrame(tickFig);
+    figs.forEach(function (e) { e._f = M.FIG[e.dataset.fig]; e._t0 = performance.now(); if (still || STILL) e.innerHTML = M.draw(e._f, 1); });
+    cancelAnimationFrame(raf); if (figs.length && !still && !STILL) raf = requestAnimationFrame(tickFig);
   }
   function tickFig(now) {
     if (now - last > 32) { last = now; figs.forEach(function (e) { e.innerHTML = M.draw(e._f, phase(e._f.tempo, now - e._t0)); }); }

@@ -7,10 +7,10 @@ const o=document.getElementById("o"),wait=n=>new Promise(r=>setTimeout(r,n));let
  const r=await navigator.serviceWorker.register("sw.js");const w=r.installing||r.waiting||r.active;for(let i=0;i<100&&w.state!=="activated";i++)await wait(100);await wait(500);
  const k=(await caches.keys()).sort();o.textContent+="남은 저장분: "+k.join(", ")+"\n";
  T(k.includes("chuksan-v20")&&k.includes("ielts-routine-v7-0")&&k.includes("ielts-audio-1"),"축산기사·아이엘츠 저장분 남음");
- T(!k.includes("night-routine-v2-1")&&!k.includes("night-routine-v3-1"),"이 앱의 옛 판만 지워짐");T(k.includes("night-routine-v3-2"),"새 판 저장됨");
- const f=(await (await caches.open("night-routine-v3-2")).keys()).map(q=>q.url.split("/").pop()||"./");o.textContent+="새 판 파일: "+f.join(", ")+"\n";T(f.length===10,"파일 10개 모두 저장");
+ T(!k.includes("night-routine-v2-1")&&!k.includes("night-routine-v3-1"),"이 앱의 옛 판만 지워짐");T(k.includes("night-routine-v3-8"),"새 판 저장됨");
+ const f=(await (await caches.open("night-routine-v3-8")).keys()).map(q=>q.url.split("/").pop()||"./");o.textContent+="새 판 파일: "+f.join(", ")+"\n";T(f.length===10,"파일 10개 모두 저장");
  T(!!navigator.serviceWorker.controller,"새 판이 바로 맡음");
- const c=await caches.open("night-routine-v3-2");await c.put("app.js",new Response("옛것"));const a=await (await fetch("app.js")).text();T(a.length>1000,"코드는 인터넷이 되면 새것을 받음");
+ const c=await caches.open("night-routine-v3-8");await c.put("app.js",new Response("옛것"));const a=await (await fetch("app.js")).text();T(a.length>1000,"코드는 인터넷이 되면 새것을 받음");
  await c.put("없는파일.js",new Response("저장해 둔 것"));T(await (await fetch("없는파일.js")).text()==="저장해 둔 것","받지 못하면 저장해 둔 것을 씀");
  document.title="확인 끝, 틀림 "+bad;o.textContent+="끝. 틀림 "+bad+"개";
 })().catch(e=>{document.title="멈춤";o.textContent+="멈춤: "+e.stack});

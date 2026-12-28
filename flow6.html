@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>확인 중</title><body style="font:16px/1.6 sans-serif"><pre id="o" style="white-space:pre-wrap;float:left;width:900px"></pre>
+<iframe id="f" width="390" height="780"></iframe><script>
+const o=document.getElementById("o"),f=document.getElementById("f"),K="night-routine-v2",wait=n=>new Promise(r=>setTimeout(r,n));let bad=0;
+const T=(ok,t)=>{if(!ok)bad++;o.textContent+=(ok?"맞음  ":"틀림  ")+t+"\n"};
+(async()=>{
+ const load=async v=>{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K);await new Promise(r=>{f.onload=()=>setTimeout(r,500);f.src="index.html?"+Math.random()});f.contentWindow.addEventListener("error",e=>T(false,"오류 "+e.message))};
+ const d=()=>f.contentDocument,c=s=>d().querySelector(s),st=()=>JSON.parse(localStorage.getItem(K)),A=()=>{const a=d().activeElement;return a===d().body?"없음":a.tagName+" "+(a.dataset.act||a.dataset.p||a.textContent)+(a.dataset.v||"")+(a.dataset.n||"")};
+ const key=async s=>{const e=c(s);d().dispatchEvent(new f.contentWindow.KeyboardEvent("keydown",{key:"Enter",bubbles:true}));e.focus();e.click();await wait(250)};
+ const tap=async s=>{const e=c(s);d().dispatchEvent(new f.contentWindow.PointerEvent("pointerdown",{bubbles:true}));e.focus();e.click();await wait(250)};
+ await load(null);const C=f.contentWindow.NRC,t=C.today(),y1=C.add(t,-1);
+ await load({levels:{pushup:1,squat:0},topDays:{pushup:[y1]},history:[y1],date:y1,counts:{},v3:{log:{},set:{}}});
+ // 키보드
+ await key('[data-act="mode"][data-v="short"]');T(A()==="BUTTON modeshort","짧게를 키보드로 골라도 초점이 그 단추에 남음: "+A());await key('[data-act="mode"][data-v="full"]');
+ await key('[data-act="move"][data-v="pushup"]');T(/^H1/.test(A()),"동작을 열면 제목으로: "+A());
+ await key('[data-act="level"][data-n="3"]');T(A()==="BUTTON levelpushup3","단계를 골라도 그 단추에: "+A());T(st().levels.pushup===3&&!st().topDays.pushup.length,"단계가 바뀌고 채운 날은 새로 셈");
+ await key('[data-act="level"][data-n="1"]');T(st().levels.pushup===1&&st().topDays.pushup.length===1,"바로 돌아오면 채운 날도 돌아옴: "+st().topDays.pushup);
+ await key('[data-act="back"]');await wait(400);T(A()==="BUTTON movepushup","뒤로 오면 누른 동작으로: "+A());
+ await key('[data-act="start"]');T(A()==="H1 캣카우","운동을 시작하면 동작 이름으로: "+A());T(c("#view").inert&&c("#tabs").inert,"운동 중에는 뒤 화면이 눌리지 않음");
+ await key('[data-p="done"]');await key('[data-p="done"]');T(A()==="H1 쉬는 시간","쉬는 시간으로: "+A());
+ const b1=c("#pbr").style.transform;await wait(1200);T(/translateX/.test(c("#pbr").style.transform)&&c("#pbr").style.transform!==b1,"쉬는 막대가 줄어듦: "+b1+" → "+c("#pbr").style.transform);
+ await key('[data-p="close"]');await wait(400);T(A()==="BUTTON start","닫으면 시작 단추로: "+A());T(!c("#view").inert&&!c("#tabs").inert&&c("#player").hidden,"닫으면 다시 눌림");
+ await key('[data-act="clear"]');T(A()==="BUTTON undo","지우면 되돌리기로: "+A());await key('[data-act="undo"]');T(/^BUTTON clear/.test(A()),"되돌리면 지우기로: "+A());
+ await key('[data-tab="log"]');await key('[data-act="cal"][data-v="-1"]');T(A()==="BUTTON cal-1","지난달을 눌러도 그 단추에: "+A());await key('[data-act="cal"][data-v="1"]');T(A()==="BUTTON cal-1","다음 달이 막히면 옆 단추로: "+A());
+ // 손가락: 단추에 초점 테두리가 생기지 않음
+ await tap('[data-tab="home"]');await tap('[data-act="mode"][data-v="short"]');T(A()==="없음","손가락으로 누를 때는 초점을 옮기지 않음: "+A());await tap('[data-act="mode"][data-v="full"]');
+ // 백업
+ await tap('[data-tab="log"]');const W=f.contentWindow,put=async(txt,n)=>{const x=new W.DataTransfer();x.items.add(new W.File([txt],n,{type:"application/json"}));c("#file").files=x.files;c("#file").dispatchEvent(new W.Event("change",{bubbles:true}));await wait(400)};
+ await put("{}","a.json");T(/백업 파일이 아닙니다.*골라 주세요/.test(c("#msg").textContent),"다른 파일이면 그 자리에 안내: "+c("#msg").textContent);T(c("#file").value==="","같은 파일을 다시 고를 수 있음");
+ let asked="";W.confirm=q=>{asked=q;return true};const good=C.backup(C.open({levels:{},topDays:{},history:[C.add(t,-9),C.add(t,-7)],date:y1,counts:{}}));await put(good,"b.json");
+ T(/2일 기록으로 바꿉니다/.test(asked),"묻고: "+asked);T(/2일 기록으로 바꿨습니다/.test(c("#msg").textContent)&&st().history.length===2,"바꾼 뒤 알림: "+c("#msg").textContent);
+ T([...d().querySelectorAll("select")].every(s=>s.name&&s.labels.length&&!s.ariaLabel),"설정 칸마다 이름표: "+[...d().querySelectorAll("select")].map(s=>s.labels[0].querySelector("span").firstChild.textContent).join(", "));
+ // 호흡: 원이 튀지 않음, 시간이 되어 넘어가도 멈추기 단추에 초점이 남음
+ const h=st();h.date=t;h.counts={catcow:1,squat:2,pushup:2,bridge:2,row:2,plank:2,calf:3,ham:1,hip:1,chest:1};await load(h);await key('[data-act="start"]');c('[data-p="pause"]').focus();
+ const s=[],t0=performance.now();while(performance.now()-t0<17000){const e=c("#orb");if(e)s.push(+/scale\(([\d.]+)/.exec(e.style.transform)[1]);await new Promise(r=>f.contentWindow.requestAnimationFrame(r))}
+ let j=0;for(let i=1;i<s.length;i++)j=Math.max(j,Math.abs(s[i]-s[i-1]));T(j<.06&&Math.max(...s)>.98&&Math.min(...s)<.47,"숨쉬기 원: "+s.length+"장, 가장 크게 튄 폭 "+j.toFixed(3)+", 크기 "+Math.min(...s).toFixed(2)+"~"+Math.max(...s).toFixed(2));
+ T(A()==="BUTTON pause","저절로 넘어가도 멈추기 단추에 남음: "+A());
+ await key('[data-p="pause"]');T(c("#player").classList.contains("paused")&&!c('[data-p="pause"]').classList.contains("ghost")&&c('[data-p="pause"]').textContent==="계속하기","멈추면 흐려지고 계속하기가 채워짐");const z=c("#orb").style.transform;await wait(600);T(c("#orb").style.transform===z,"멈추면 원도 멈춤");
+ localStorage.removeItem(K);document.title="확인 끝, 틀림 "+bad;o.textContent+="끝. 틀림 "+bad+"개";
+})().catch(e=>{document.title="멈춤";o.textContent+="멈춤: "+e.stack});
+</script>

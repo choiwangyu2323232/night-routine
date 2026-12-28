@@ -41,7 +41,7 @@
     if (x < T[2]) return 1 - ease(x / T[2]);
     return 0;
   }
-  // 그림이 실제로 차지하는 자리. 누운 동작은 위가 비어서 그만큼 잘라 크게 보인다.
+  // 그림이 실제로 차지하는 자리. 누운 동작은 위가 비어서 그만큼 잘라 크게 보이고, 발판에 선 동작은 머리가 넘쳐서 위를 넓힌다.
   var boxes = {};
   function box(name) {
     if (boxes[name]) return boxes[name];
@@ -51,7 +51,7 @@
         var n = d.match(/-?[\d.]+/g).map(Number), i; for (i = 0; i + 1 < n.length; i += 2) { x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); }
       }).replace(/<circle[^>]*cx="([-\d.]+)"[^>]*cy="([-\d.]+)"[^>]*r="([-\d.]+)"/g, function (_, x, y, r) { x0 = Math.min(x0, +x - r); x1 = Math.max(x1, +x + +r); y0 = Math.min(y0, +y - r); }).replace(/<rect[^>]*x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)"/g, function (_, x, y, w) { x0 = Math.min(x0, +x); x1 = Math.max(x1, +x + +w); y0 = Math.min(y0, +y); });
     });
-    return boxes[name] = { x: x0, w: x1 - x0, y: Math.max(0, y0 - 6) };
+    return boxes[name] = { x: x0, w: x1 - x0, y: y0 < 6 ? Math.min(0, y0 - 3) : y0 - 6 };
   }
   function svg(name, t, live, cls) {
     var b = box(name), w = live ? Math.min(240, Math.max(170, b.w + 36)) : 240, x = live ? Math.max(0, Math.min(240 - w, b.x + b.w / 2 - w / 2)) : 0;

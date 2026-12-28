@@ -5,6 +5,10 @@ body{margin:0;background:#8d8a84;font:600 22px/1 Pretendard,sans-serif;color:#ff
 const SET={
  g:[["dark","fig","home","어두운 화면 (추천)"],["light","fig","home","밝은 화면"]],
  h:[["dark","fig","sq","그림 크게 (추천)"],["dark","num","sq","숫자 크게"]],
+ k:[["light","fig","calf","카프 레이즈"],["light","fig","calfm","동작 하나"],["light","num","calf","숫자 크게"]],
+ l:[["light","fig","er","홈"],["light","fig","undo","지운 뒤"],["light","fig","logp","기록"]],
+ m:[["light","fig","fin2","끝 화면"],["dark","fig","er","홈, 어둡게"],["dark","fig","logp","기록, 어둡게"]],
+ n:[["light","fig","calfdb","3단계"],["light","fig","calfrest","쉬는 시간"],["light","fig","home2","홈 아래쪽"]],
  a:[["dark","fig","home","홈"],["dark","fig","rep","운동 중"],["dark","fig","rest","쉬는 시간"],["dark","fig","fin","끝 화면"]],
  b:[["dark","fig","log","기록"],["dark","fig","hold","버티기"],["dark","fig","ham","스트레칭"],["dark","fig","breath","마무리 호흡"]],
  c:[["light","fig","home","홈"],["light","fig","rep","운동 중"],["light","fig","rest","쉬는 시간"],["light","fig","fin","끝 화면"]],
@@ -14,6 +18,10 @@ const SET={
 const q=new URLSearchParams(location.search).get("s")||"a";let bad=[];
 setTimeout(()=>SET[q].forEach(([t,l,v,n])=>{const c=document.createElement("div");c.className="c";c.innerHTML="<p>"+n+"</p>";const f=document.createElement("iframe");f.src="index.html?demo&still&theme="+t+"&layout="+l;c.append(f);document.getElementById("r").append(c);
  f.onload=()=>setTimeout(()=>{const w=f.contentWindow,N=w.NR,S=N.state();{const st=w.document.createElement("style");st.textContent="::-webkit-scrollbar{display:none}html{scrollbar-width:none}";w.document.head.append(st)}
+  const part=()=>{S.counts={catcow:1,squat:2};S.v3.log[S.date]={n:2,of:11,mode:"full",full:false}};
+  if(v==="calf")N.show("calf",1);if(v==="calfdb"){S.levels.calf=2;N.show("calf",1)}if(v==="calfrest")N.show("calf",1,"rest");if(v==="calfm")N.go({tab:"moves",move:"calf"});
+  if(v==="er"){part();N.go({tab:"home"})}if(v==="undo"){part();w.NRC.clear(S,S.date);N.go({tab:"home"})}if(v==="logp"){N.go({tab:"log"});const bs=w.document.querySelectorAll(".cal button");bs[bs.length-2].click()}
+  if(v==="fin2"){part();N.go({tab:"home",fin:{all:false,sec:300,n:2,of:11}});}
   if(v==="rep")N.show("pushup",1);if(v==="rest")N.show("pushup",1,"rest");if(v==="ask")N.show("bridge",1,"rest");if(v==="hold")N.show("plank",1,"go");if(v==="ham")N.show("ham",1,"go");if(v==="hip")N.show("hip",1,"go");if(v==="chest")N.show("chest",1,"go");if(v==="row")N.show("row",1);if(v==="sq")N.show("squat",1);
   if(v==="breath"){N.show("breath",1,"go");w.document.getElementById("pbn").textContent=2;w.document.getElementById("orb").style.transform="scale(.8)";}
   if(v==="fin"){S.history.push(S.date);S.topDays.pushup=["2026-12-24",S.date];N.go({tab:"home",fin:{all:true,sec:1690,n:10,of:10}});}

@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>확인 중</title><body style="font:16px/1.6 sans-serif"><pre id="o" style="white-space:pre-wrap;float:left;width:900px"></pre>
+<iframe id="f" width="390" height="780"></iframe><script>
+const o=document.getElementById("o"),f=document.getElementById("f"),K="night-routine-v2",wait=n=>new Promise(r=>setTimeout(r,n));let bad=0;
+const T=(ok,t)=>{if(!ok)bad++;o.textContent+=(ok?"맞음  ":"틀림  ")+t+"\n"};
+(async()=>{
+ const load=async v=>{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K);await new Promise(r=>{f.onload=()=>setTimeout(r,500);f.src="index.html?"+Math.random()})};
+ const d=()=>f.contentDocument,c=s=>d().querySelector(s),p=()=>d().getElementById("player"),st=()=>JSON.parse(localStorage.getItem(K)),name=()=>c("#player .pn")&&c("#player .pn").textContent,er=()=>c(".er")?c(".er").textContent:"",W=()=>c(".wk-t b").textContent;
+ await load(null);const C=f.contentWindow.NRC,today=C.today(),y1=C.add(today,-1),y3=C.add(today,-3);
+ const base={levels:{squat:1,pushup:1,bridge:0,row:0},topDays:{squat:[y3]},history:[y3,y1],date:y1,counts:{},v3:{log:{[y3]:{n:10,of:10,mode:"full",full:true},[y1]:{n:10,of:10,mode:"full",full:true}},set:{}}};
+ await load(base);f.contentWindow.addEventListener("error",e=>T(false,"오류 "+e.message));
+ const w0=W();T(er()==="","오늘 기록이 없으면 지우기 줄도 없음");T(d().querySelectorAll('[data-act="move"]').length===11,"홈에 동작 11개");T(/종아리/.test(d().body.textContent),"종아리 칸");
+ T(C.day(st(),y1)===2,"예전에 10개를 다 한 날은 그대로 다 한 날");
+ // 시험 삼아 하고 나가기
+ c('[data-act="start"]').click();await wait(200);c('[data-p="done"]').click();await wait(200);c('[data-p="done"]').click();await wait(200);c('[data-p="next"]').click();await wait(200);c('[data-p="skip"]').click();await wait(200);c('[data-p="done"]').click();await wait(200);const yes=c('[data-p="yes"]');if(yes)yes.click();await wait(100);c('[data-p="close"]').click();await wait(400);
+ T(W()!==w0,"시험 삼아 하면 이번 주 횟수가 늘어남: "+w0+" → "+W());T(/오늘 2개 했습니다/.test(er()),"홈에 지우기 줄: "+er());T(st().topDays.squat.length===2,"채웠다고 답한 날이 들어감");
+ const before=JSON.stringify(st().v3.log)+JSON.stringify(st().topDays)+JSON.stringify(st().counts);
+ c('[data-act="clear"]').click();await wait(200);T(W()===w0,"지우면 이번 주 횟수가 돌아옴: "+W());T(/오늘 기록을 지웠습니다/.test(er())&&!!c('[data-act="undo"]'),"되돌리기가 나옴: "+er());T(/^운동 시작/.test(c(".dockbar").textContent),"단추가 운동 시작으로");T(C.day(st(),today)===0&&st().topDays.squat.length===1&&st().v3.run===null&&!Object.keys(st().counts).length,"저장된 것에서도 지워짐");T(C.day(st(),y1)===2&&C.day(st(),y3)===2&&st().levels.squat===1,"다른 날과 단계는 그대로");
+ await load(st());T(/되돌리기/.test(er()),"앱을 다시 열어도 되돌리기가 남음");c('[data-act="undo"]').click();await wait(200);T(before===JSON.stringify(st().v3.log)+JSON.stringify(st().topDays)+JSON.stringify(st().counts),"되돌리면 그대로 돌아옴: "+er());
+ // 달력에서 지난 날
+ c('[data-tab="log"]').click();await wait(200);const b0=d().querySelectorAll(".cal button").length;const inMonth=y1.slice(0,7)===today.slice(0,7);if(!inMonth){c('[data-act="cal"]').click();await wait(200)}
+ T(er()==="","고르기 전에는 지우기 단추가 없음");c('[data-act="day"][data-v="'+y1+'"]').click();await wait(200);T(/끝까지 했습니다/.test(er())&&/이날 기록 지우기/.test(er()),"지난 날을 누르면: "+er());
+ c('[data-act="clear"]').click();await wait(200);T(C.day(st(),y1)===0&&C.day(st(),y3)===2&&C.day(st(),today)===1,"그날만 지워짐");T(!c('[data-act="day"][data-v="'+y1+'"]')&&/되돌리기/.test(er()),"달력에서 빠지고 되돌리기: "+er());
+ c('[data-act="undo"]').click();await wait(200);T(C.day(st(),y1)===2&&st().history.length===2,"되돌리면 다시 다 한 날");
+ // 끝 화면에서 지우기
+ c('[data-tab="home"]').click();await wait(200);c('[data-act="start"]').click();await wait(200);for(let i=0;i<40&&!p().hidden;i++){(c('[data-p="next"]')||c('[data-p="skip"]')||c('[data-p="tskip"]')).click();await wait(60)}
+ T(/여기까지 하셨습니다/.test(c("#view").textContent)&&/\/ 11/.test(c("#view").textContent),"끝 화면, 11개 가운데");c('[data-act="clear"]').click();await wait(200);T(/오늘 기록을 지웠습니다/.test(er())&&W()===w0,"끝 화면에서 지우면 홈으로: "+er());
+ c('[data-act="start"]').click();await wait(200);c('[data-p="done"]').click();await wait(200);c('[data-p="close"]').click();await wait(400);T(!/되돌리기/.test(er())&&/오늘 1개/.test(er()),"새로 하면 되돌리기는 사라짐: "+er());
+ // 카프 레이즈
+ const g=JSON.parse(JSON.stringify(base));g.date=today;g.counts={catcow:1,squat:2,pushup:2,bridge:2,row:2,plank:2};await load(g);
+ c('[data-act="start"]').click();await wait(300);T(name()==="한 발 카프 레이즈"&&/1세트 \/ 3세트/.test(c(".pl").textContent)&&/10회/.test(c(".pb").textContent),"카프 레이즈 화면: "+name()+" "+c(".pl").textContent+" "+c(".pb").textContent);
+ c('[data-p="done"]').click();await wait(100);T(!p().classList.contains("rest")&&/2세트 \/ 3세트/.test(c(".pl").textContent),"쉬지 않고 바로 2세트");c('[data-p="done"]').click();await wait(100);T(/2세트/.test(c(".pl").textContent)&&st().counts.calf===1,"두 번 눌려도 두 세트로 세지 않음");await wait(600);c('[data-p="done"]').click();await wait(700);c('[data-p="done"]').click();await wait(200);
+ T(p().classList.contains("rest")&&/세 세트 모두 10회까지/.test(c(".ask").textContent),"마지막 뒤에 쉬면서 묻기: "+c(".ask p").textContent);T(st().counts.calf===3,"세 세트로 셈");c('[data-p="yes"]').click();await wait(100);T(st().topDays.calf.length===1,"채운 날 저장");
+ localStorage.removeItem(K);document.title="확인 끝, 틀림 "+bad;o.textContent+="끝. 틀림 "+bad+"개";
+})().catch(e=>{document.title="멈춤";o.textContent+="멈춤: "+e.stack});
+</script>

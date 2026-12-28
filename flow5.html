@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>확인 중</title><body style="font:16px/1.6 sans-serif"><pre id="o" style="white-space:pre-wrap;float:left;width:900px"></pre>
+<iframe id="f" width="390" height="780"></iframe><script>
+const o=document.getElementById("o"),f=document.getElementById("f"),K="night-routine-v2",wait=n=>new Promise(r=>setTimeout(r,n));let bad=0;
+const T=(ok,t)=>{if(!ok)bad++;o.textContent+=(ok?"맞음  ":"틀림  ")+t+"\n"};
+(async()=>{
+ const load=async v=>{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K);await new Promise(r=>{f.onload=()=>setTimeout(r,500);f.src="index.html?"+Math.random()})};
+ const d=()=>f.contentDocument,c=s=>d().querySelector(s),p=()=>d().getElementById("player"),st=()=>JSON.parse(localStorage.getItem(K)),name=()=>c("#player .pn")&&c("#player .pn").textContent;
+ await load(null);const today=f.contentWindow.NRC.today();
+ // 가운데 동작(플랭크)만 먼저 한 날
+ await load({date:today,counts:{catcow:1,squat:1,pushup:1,plank:1},v3:{log:{[today]:{n:4,of:11,mode:"short",full:false}},set:{mode:"short"}}});f.contentWindow.addEventListener("error",e=>T(false,"오류 "+e.message));
+ c('[data-act="start"]').click();await wait(200);const seen=[];for(let i=0;i<20&&!p().hidden;i++){seen.push(name());c('[data-p="skip"]').click();await wait(80)}
+ T(seen.join()==="힙 브릿지,밴드 로우,한 발 카프 레이즈,햄스트링 스트레칭,고관절 앞쪽 스트레칭,가슴·어깨 스트레칭,호흡","건너뛰며 나온 차례에 플랭크가 없음: "+seen.join(", "));T(/여기까지 하셨습니다/.test(c("#view").textContent),"끝 화면으로 감");
+ // 세트를 마치고 쉴 때 다음 동작도 한 것을 넘김
+ await load({date:today,counts:{catcow:1,squat:1,pushup:1,bridge:1,plank:1},v3:{log:{},set:{mode:"short"}}});
+ c('[data-act="start"]').click();await wait(200);T(name()==="밴드 로우","밴드 로우부터: "+name());c('[data-p="done"]').click();await wait(200);T(p().classList.contains("rest")&&/카프 레이즈/.test(c("#player .nx").textContent),"쉬는 시간에 다음은 카프 레이즈: "+c("#player .nx").textContent);
+ // 새 판이 깔리기 전에 10개를 다 한 날: 카프 레이즈만 하고 끝남
+ await load({date:today,history:[today],counts:{catcow:1,squat:2,pushup:2,bridge:2,row:2,plank:2,ham:1,hip:1,chest:1,breath:1},v3:{log:{[today]:{n:10,of:10,mode:"full",full:true}},set:{}}});
+ c('[data-act="start"]').click();await wait(200);T(name()==="한 발 카프 레이즈","카프 레이즈만 나옴: "+name());for(let i=0;i<3;i++){c('[data-p="done"]').click();await wait(800)}
+ T(p().hidden&&/11/.test(c("#view").textContent),"세 세트를 하면 바로 끝 화면: "+c("#view").textContent.slice(0,60));T(st().counts.calf===3,"세 세트로 셈");
+ localStorage.removeItem(K);document.title="확인 끝, 틀림 "+bad;o.textContent+="끝. 틀림 "+bad+"개";
+})().catch(e=>{document.title="멈춤";o.textContent+="멈춤: "+e.stack});
+</script>

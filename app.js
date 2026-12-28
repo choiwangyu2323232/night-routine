@@ -30,8 +30,9 @@
   }
   if (mq && mq.addEventListener) mq.addEventListener("change", theme);
 
-  /* ───── 그림 움직이기: 동작마다 정한 박자로 오간다 ───── */
-  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, figs = [], raf = 0, last = 0;
+  /* ───── 그림 움직이기: 동작마다 정한 박자로 오간다 ─────
+     움직임이 곧 설명이라, 기기의 「애니메이션 줄이기」가 켜져 있어도 이 그림은 움직인다. 화면 전환 효과는 그 설정대로 끈다(index.html). */
+  var figs = [], raf = 0, last = 0;
   function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
   function phase(T, ms) {
     var c = (T[0] + T[1] + T[2] + T[3]) * 1000, x = ms % c / 1000;
@@ -58,8 +59,8 @@
   }
   function animate() {
     figs = [].slice.call(document.querySelectorAll("[data-fig]")).filter(function (e) { return e.offsetParent !== null || e.getBoundingClientRect().width; });
-    figs.forEach(function (e) { e._f = M.FIG[e.dataset.fig]; e._t0 = performance.now(); if (still || STILL) e.innerHTML = M.draw(e._f, 1); });
-    cancelAnimationFrame(raf); if (figs.length && !still && !STILL) raf = requestAnimationFrame(tickFig);
+    figs.forEach(function (e) { e._f = M.FIG[e.dataset.fig]; e._t0 = performance.now(); if (STILL) e.innerHTML = M.draw(e._f, 1); });
+    cancelAnimationFrame(raf); if (figs.length && !STILL) raf = requestAnimationFrame(tickFig);
   }
   function tickFig(now) {
     if (now - last > 32) { last = now; figs.forEach(function (e) { e.innerHTML = M.draw(e._f, phase(e._f.tempo, now - e._t0)); }); }

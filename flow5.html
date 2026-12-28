@@ -8,7 +8,7 @@ const T=(ok,t)=>{if(!ok)bad++;o.textContent+=(ok?"맞음  ":"틀림  ")+t+"\n"};
  await load(null);const today=f.contentWindow.NRC.today();
  // 가운데 동작(플랭크)만 먼저 한 날
  await load({date:today,counts:{catcow:1,squat:1,pushup:1,plank:1},v3:{log:{[today]:{n:4,of:11,mode:"short",full:false}},set:{mode:"short"}}});f.contentWindow.addEventListener("error",e=>T(false,"오류 "+e.message));
- c('[data-act="start"]').click();await wait(200);const seen=[];for(let i=0;i<20&&!p().hidden;i++){seen.push(name());c('[data-p="skip"]').click();await wait(80)}
+ c('[data-act="start"]').click();await wait(200);const seen=[];for(let i=0;i<20&&!p().hidden;i++){seen.push(name());(c('[data-p="skip"]')||c('[data-p="tskip"]')).click();await wait(80)}
  T(seen.join()==="힙 브릿지,밴드 로우,한 발 카프 레이즈,햄스트링 스트레칭,고관절 앞쪽 스트레칭,가슴·어깨 스트레칭,호흡","건너뛰며 나온 차례에 플랭크가 없음: "+seen.join(", "));T(/여기까지 하셨습니다/.test(c("#view").textContent),"끝 화면으로 감");
  // 세트를 마치고 쉴 때 다음 동작도 한 것을 넘김
  await load({date:today,counts:{catcow:1,squat:1,pushup:1,bridge:1,plank:1},v3:{log:{},set:{mode:"short"}}});

@@ -192,7 +192,7 @@
   function start() {
     C.roll(S);
     if (C.allDone(S)) { S.counts = {}; S.v3.run = null; }
-    var st = C.steps(S), i = 0; while (i < st.length && st[i].skip) i++;
+    var st = C.steps(S), i = C.next(st, 0);
     if (!S.v3.run) S.v3.run = { date: S.date, t0: Date.now() };
     P = { st: st, i: i, ph: "work", ans: {} };
     try { var AC = window.AudioContext || window.webkitAudioContext; if (AC && !audio) audio = new AC(); if (audio && audio.state === "suspended") audio.resume(); } catch (e) {}
@@ -215,13 +215,13 @@
     var s = cur(); C.mark(S, s.id); save();
     if (P.x.kind === "hold" && full && s.set === s.of) C.top(S, s.id, true);
     tone(660, .3); buzz(200);
-    var nx = P.st[P.i + 1];
-    if (!nx) { P.i++; return finish(); }
+    var n = C.next(P.st, P.i + 1), nx = P.st[n];
+    if (!nx) { P.i = n; return finish(); }
     P.again = 0;
-    if (C.resting(s)) { P.ph = "rest"; P.from = s; P.i++; P.tot = +set("rest"); P.end = Date.now() + P.tot * 1000; draw(); say("쉬는 시간. 다음은 " + C.at(S, nx.id).name); }
-    else { P.i++; if (nx.id === s.id) P.again = Date.now(); work(); }
+    if (C.resting(s)) { P.ph = "rest"; P.from = s; P.i = n; P.tot = +set("rest"); P.end = Date.now() + P.tot * 1000; draw(); say("쉬는 시간. 다음은 " + C.at(S, nx.id).name); }
+    else { P.i = n; if (nx.id === s.id) P.again = Date.now(); work(); }
   }
-  function skip() { P.i++; if (P.i >= P.st.length) finish(); else work(); }
+  function skip() { P.i = C.next(P.st, P.i + 1); if (P.i >= P.st.length) finish(); else work(); }
   function finish() {
     var L = C.ids(S), r = S.v3.run || { t0: Date.now() }, f = { n: L.filter(function (id) { return C.done(S, id); }).length, of: L.length, sec: (Date.now() - r.t0) / 1000, all: C.allDone(S) };
     if (f.all) S.v3.run = null;
@@ -332,7 +332,7 @@
 
   theme(); save(); history.replaceState(at, ""); render();
   window.NR = { start: start, go: go, state: function () { return S; }, show: function (id, setN, ph) { // 시안 그림을 찍을 때만 쓴다
-    if (!DEMO) return; start(); clearInterval(iv); P.i = P.st.findIndex(function (s) { return s.id === id && s.set === (setN || 1); });
+    if (!DEMO) return; start(); clearInterval(iv); P.st.forEach(function (s) { s.skip = false; }); P.i = P.st.findIndex(function (s) { return s.id === id && s.set === (setN || 1); });
     if (ph === "rest") { P.i--; P.x = C.at(S, cur().id); stepDone(true); clearInterval(iv); P.end = Date.now() + 32000; draw(); $("pbn").textContent = 32; $("pbr").style.width = "71%"; } else work();
     clearInterval(iv); if (ph === "go") { P.k = 1; draw(); if ($("pbr")) { $("pbn").textContent = 28; $("pbr").style.width = "38%"; } }
   } };

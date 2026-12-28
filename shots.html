@@ -5,6 +5,7 @@ body{margin:0;background:#8d8a84;font:600 22px/1 Pretendard,sans-serif;color:#ff
 const SET={
  g:[["dark","fig","home","어두운 화면 (추천)"],["light","fig","home","밝은 화면"]],
  h:[["dark","fig","sq","그림 크게 (추천)"],["dark","num","sq","숫자 크게"]],
+ o:[["light","fig","calf","움직이는 중"],["light","fig","calfdb","3단계"],["light","fig","calfrest","쉬는 시간"]],
  k:[["light","fig","calf","카프 레이즈"],["light","fig","calfm","동작 하나"],["light","num","calf","숫자 크게"]],
  l:[["light","fig","er","홈"],["light","fig","undo","지운 뒤"],["light","fig","logp","기록"]],
  m:[["light","fig","fin2","끝 화면"],["dark","fig","er","홈, 어둡게"],["dark","fig","logp","기록, 어둡게"]],
@@ -16,7 +17,7 @@ const SET={
  e:[["dark","fig","home2","홈 아래쪽"],["dark","fig","moves","동작"],["dark","fig","move","동작 하나"],["dark","fig","log2","기록 아래쪽"]],
  f:[["dark","fig","ask","쉬는 시간, 묻기"],["dark","fig","hip","고관절 앞"],["dark","fig","sq","스플릿 스쿼트"],["dark","fig","row","밴드 로우"]]};
 const q=new URLSearchParams(location.search).get("s")||"a";let bad=[];
-setTimeout(()=>SET[q].forEach(([t,l,v,n])=>{const c=document.createElement("div");c.className="c";c.innerHTML="<p>"+n+"</p>";const f=document.createElement("iframe");f.src="index.html?demo&still&theme="+t+"&layout="+l;c.append(f);document.getElementById("r").append(c);
+setTimeout(()=>SET[q].forEach(([t,l,v,n])=>{const c=document.createElement("div");c.className="c";c.innerHTML="<p>"+n+"</p>";const f=document.createElement("iframe");f.src="index.html?demo"+(q==="o"?"":"&still")+"&theme="+t+"&layout="+l;c.append(f);document.getElementById("r").append(c);
  f.onload=()=>setTimeout(()=>{const w=f.contentWindow,N=w.NR,S=N.state();{const st=w.document.createElement("style");st.textContent="::-webkit-scrollbar{display:none}html{scrollbar-width:none}";w.document.head.append(st)}
   const part=()=>{S.counts={catcow:1,squat:2};S.v3.log[S.date]={n:2,of:11,mode:"full",full:false}};
   if(v==="calf")N.show("calf",1);if(v==="calfdb"){S.levels.calf=2;N.show("calf",1)}if(v==="calfrest")N.show("calf",1,"rest");if(v==="calfm")N.go({tab:"moves",move:"calf"});

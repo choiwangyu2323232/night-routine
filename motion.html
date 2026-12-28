@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>확인 중</title><body style="font:16px/1.5 sans-serif"><pre id="o" style="white-space:pre-wrap"></pre>
+<iframe id="f" width="390" height="780"></iframe><script>
+const o=document.getElementById("o"),f=document.getElementById("f"),K="night-routine-v2",wait=n=>new Promise(r=>setTimeout(r,n));let bad=0;
+const T=(ok,t)=>{if(!ok)bad++;o.textContent+=(ok?"맞음  ":"틀림  ")+t+"\n"};
+const nums=e=>e?(e.innerHTML.match(/ (d|cx|cy)="[^"]+"/g)||[]).join(" ").match(/-?[\d.]+/g).map(Number):[];
+async function amp(sel,ms){const g=()=>nums(f.contentDocument.querySelector(sel));const a=g();let m=0,n=0,p=a.join();const t=Date.now();while(Date.now()-t<ms){await wait(100);const b=g(),s=b.join();if(s!==p){n++;p=s}b.forEach((v,i)=>m=Math.max(m,Math.abs(v-a[i])))}return [m,n]}
+(async()=>{
+ o.textContent+="이 브라우저의 실제 설정: 움직임 줄이기 "+(matchMedia("(prefers-reduced-motion: reduce)").matches?"켜짐":"꺼짐")+"\n";
+ for(const [page,label] of [["index.html","설정 꺼짐"],["rm.html","설정 켜짐"]]){
+  localStorage.removeItem(K);await new Promise(r=>{f.onload=()=>setTimeout(r,600);f.src=page});
+  const c=s=>f.contentDocument.querySelector(s);let r;
+  T(f.contentWindow.matchMedia("(prefers-reduced-motion: reduce)").matches===(page==="rm.html"),"["+label+"] 앱이 받는 값이 맞음");
+  c('[data-tab="moves"]').click();await wait(200);c('[data-act="move"]').click();await wait(200);
+  r=await amp("#view [data-fig]",2600);T(r[0]>10&&r[1]>10,"["+label+"] 동작을 연 화면("+c("#view h1").textContent+"): 움직인 폭 "+r[0].toFixed(1)+", 바뀐 횟수 "+r[1]);
+  f.width=600;await wait(200);f.width=390;await wait(200);r=await amp("#view [data-fig]",2000);T(r[1]>10,"["+label+"] 창 크기를 바꾼 뒤: 바뀐 횟수 "+r[1]);
+  c('[data-tab="home"]').click();await wait(200);
+  T(!c("#view [data-fig]"),"["+label+"] 홈 목록의 작은 그림은 멈춰 있음");
+  c('[data-act="start"]').click();await wait(200);c('[data-p="done"]').click();await wait(200);
+  r=await amp("#player .pf [data-fig]",2600);T(r[0]>10&&r[1]>10,"["+label+"] 운동 화면("+c("#player .pn").textContent+"): 움직인 폭 "+r[0].toFixed(1)+", 바뀐 횟수 "+r[1]);
+  c('[data-p="done"]').click();await wait(200);
+  r=await amp("#player .nx [data-fig]",2600);T(r[0]>10&&r[1]>10,"["+label+"] 쉬는 시간의 다음 동작("+c("#player .nx b").textContent+"): 움직인 폭 "+r[0].toFixed(1)+", 바뀐 횟수 "+r[1]);
+ }
+ localStorage.removeItem(K);document.title="확인 끝, 틀림 "+bad;o.textContent+="끝. 틀림 "+bad+"개";
+})().catch(e=>{document.title="멈춤";o.textContent+="멈춤: "+e.stack});
+</script>

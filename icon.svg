@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#e08a16"/>
+<mask id="moon">
+  <rect width="512" height="512" fill="#000"/>
+  <circle cx="236" cy="256" r="156" fill="#fff"/>
+  <circle cx="300" cy="248" r="128" fill="#000"/>
+</mask>
+<rect width="512" height="512" fill="#1d1406" mask="url(#moon)"/>
+</svg>

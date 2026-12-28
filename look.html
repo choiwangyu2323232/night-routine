@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>보기</title><style>
+body{margin:0;background:#8d8a84;font:600 15px/1 sans-serif;color:#fff}#r{display:flex;flex-wrap:wrap;gap:16px;padding:12px 16px}.c p{margin:0 0 8px;height:16px}iframe{border:0;display:block;background:#000}
+#e{font:13px/1.5 sans-serif;padding:0 16px 12px;white-space:pre-wrap}</style><div id="e"></div><div id="r" aria-hidden="true"></div><script>
+/* look.html?s=home,rep&t=light&w=390&h=844&b=커밋&l=fig&f=글자크기% */
+const q=new URLSearchParams(location.search),G=(k,d)=>q.get(k)||d,W=+G("w",390),H=+G("h",844),B=G("b",""),base=B?"../"+B+"/":"",bad=[],e=document.getElementById("e");
+const list=G("s","home").split(",");
+setTimeout(()=>list.forEach(v0=>{const[v,t=G("t","light"),b2=null]=v0.split(":"),c=document.createElement("div");c.className="c";c.innerHTML="<p>"+(G("n","")?"":v0)+"</p>";const f=document.createElement("iframe");f.width=W;f.height=H;
+ f.src=(b2!==null?(b2?"../"+b2+"/":""):base)+"index.html?demo"+(G("m","")?"":"&still")+"&theme="+t+"&layout="+G("l","fig");c.append(f);document.getElementById("r").append(c);
+ f.onload=()=>{const w=f.contentWindow,d=w.document;d.documentElement.setAttribute("aria-hidden","true");w.addEventListener("error",x=>bad.push(v0+" 오류 "+x.message));setTimeout(()=>{const N=w.NR,S=N.state(),part=()=>{S.counts={catcow:1,squat:2};S.v3.log[S.date]={n:2,of:11,mode:"full",full:false}};
+  if(G("f",""))d.documentElement.style.fontSize=G("f","")+"%";
+  const st=d.createElement("style");if(!G("sb",""))st.textContent="::-webkit-scrollbar{display:none}html{scrollbar-width:none;scrollbar-gutter:auto!important}";d.head.append(st);
+  ({home(){},home2(){w.scrollTo(0,9999)},er(){part();N.go({tab:"home"})},undo(){part();w.NRC.clear(S,S.date);N.go({tab:"home"})},all(){S.history.push(S.date);N.go({tab:"home"})},
+   rep(){N.show("pushup",1)},sq(){N.show("squat",1)},hold(){N.show("plank",1,"go")},ham(){N.show("ham",1,"go")},calf(){N.show("calf",1)},long(){S.levels.squat=4;N.show("squat",1)},
+   rest(){N.show("pushup",1,"rest")},ask(){N.show("bridge",1,"rest")},paused(){N.show("plank",1,"go");d.querySelector('[data-p="pause"]').click()},
+   breath(){N.show("breath",1,"go");d.getElementById("orb").style.transform="scale(.8)"},
+   fin(){S.history.push(S.date);S.topDays.pushup=["2026-12-24",S.date];N.go({tab:"home",fin:{all:true,sec:1690,n:11,of:11}})},fin2(){part();N.go({tab:"home",fin:{all:false,sec:300,n:2,of:11}})},
+   log(){N.go({tab:"log"})},log2(){N.go({tab:"log"});w.scrollTo(0,9999)},logp(){N.go({tab:"log"});const b=d.querySelectorAll(".cal button");b[b.length-2].click()},
+   empty(){S.history=[];S.v3.log={};N.go({tab:"log"})},moves(){N.go({tab:"moves"})},move(){N.go({tab:"moves",move:"pushup"})},move2(){N.go({tab:"moves",move:"squat"});w.scrollTo(0,9999)}})[v]();
+  setTimeout(()=>{const C=w.innerWidth,p=d.getElementById("player"),root=p.hidden?d.body:p;if(d.documentElement.scrollWidth>d.documentElement.clientWidth)bad.push(v0+" 가로 넘침 "+d.documentElement.scrollWidth);
+   root.querySelectorAll("*").forEach(x=>{const r=x.getBoundingClientRect();if(!r.width||x.closest("svg")||x.closest(".pbar,.sr,.orb"))return;if(r.right>C+1||r.left<-1)bad.push(v0+" 밖으로 나감 "+(x.className||x.tagName)+" "+Math.round(r.left)+"~"+Math.round(r.right));
+    if(x.children.length===0&&x.scrollWidth>x.clientWidth+1&&x.clientWidth&&getComputedStyle(x).display!=="inline")bad.push(v0+" 글 넘침 "+x.textContent.slice(0,14));
+    if(/^(BUTTON|SELECT)$/.test(x.tagName)&&(r.height<47.5||r.width<43.5)&&!x.closest(".cal"))bad.push(v0+" 작은 단추 "+(x.textContent.trim().slice(0,12)||x.ariaLabel)+" "+Math.round(r.width)+"×"+Math.round(r.height))});
+   if(!p.hidden){if(p.scrollHeight>p.clientHeight+1)bad.push(v0+" 위아래로 밀림 "+p.scrollHeight+">"+p.clientHeight);if(p.scrollWidth>p.clientWidth+1)bad.push(v0+" 운동 화면 가로 넘침");if(q.get("clear")!=="0")d.getElementById("view").innerHTML=""}
+   document.title="보기 끝 | "+(bad.length||"이상 없음");e.textContent=bad.join("\n")},400)},600)}}),6500);
+</script>

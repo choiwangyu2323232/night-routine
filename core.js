@@ -78,6 +78,8 @@
     });
     return out;
   }
+  // i번째부터 보아 아직 안 한 첫 세트의 자리. 다 했으면 st.length
+  function next(st, i) { while (i < st.length && st[i].skip) i++; return i; }
   // 시간으로 재는 동작의 구간
   function segs(S, id) {
     var x = at(S, id), g = [], R = rounds(S), i;
@@ -190,7 +192,7 @@
   function backup(S, now) { return JSON.stringify({ app: "night-routine", saved: (now || new Date()).toISOString(), data: S }, null, 1); }
 
   var api = { KEY: KEY, key: key, parse: parse, add: add, today: today, open: open, roll: roll, lv: lv, at: at, amt: amt, setsOf: setsOf, rounds: rounds, ids: ids, count: count, done: done,
-    allDone: allDone, steps: steps, segs: segs, secOf: secOf, resting: resting, minutes: minutes, mark: mark, top: top, ready: ready, level: level, clear: clear, undo: undo, canUndo: canUndo, day: day, monday: monday, week: week,
+    allDone: allDone, steps: steps, next: next, segs: segs, secOf: secOf, resting: resting, minutes: minutes, mark: mark, top: top, ready: ready, level: level, clear: clear, undo: undo, canUndo: canUndo, day: day, monday: monday, week: week,
     wcount: wcount, streak: streak, days: days, restore: restore, backup: backup };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.NRC = api;
 })(typeof window !== "undefined" ? window : this);

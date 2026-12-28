@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>전후</title><style>
+@font-face{font-family:N;src:url(fonts/NightRoutineSans.woff2);font-weight:400 800}
+body{margin:0;background:#ecebe8;font:700 26px/1 N,sans-serif;color:#16161a}#r{display:flex;justify-content:center;gap:56px;padding:28px 0}.g{display:flex;gap:20px}.c p{margin:0 0 14px;text-align:center}.c p.a{color:#8f4c08}
+.x{overflow:hidden;border-radius:16px;box-shadow:0 0 0 1px #cfcdc8}iframe{border:0;display:block;background:#fff;transform-origin:0 0}</style><div id="r" aria-hidden="true"></div><script>
+const q=new URLSearchParams(location.search),k=q.get("s")||"pc",OLD="../b357983/";
+const SET={pc:{w:1280,h:760,z:.59,v:["pcrep"]},home:{w:1280,h:760,z:.59,v:["home"]},set:{w:390,h:844,z:1,v:["log2"]},pause:{w:390,h:844,z:1,v:["paused"]},phone:{w:390,h:844,z:.95,v:["log2","paused"]},dark:{w:390,h:844,z:.95,t:"dark",v:["log2","paused"]}}[k];
+setTimeout(()=>SET.v.forEach(v=>{const g=document.createElement("div");g.className="g";document.getElementById("r").append(g);[["전",OLD],["후",""]].forEach(([n,b])=>{
+ const c=document.createElement("div"),x=document.createElement("div"),f=document.createElement("iframe");c.className="c";c.innerHTML='<p class="'+(b?"":"a")+'">'+n+"</p>";x.className="x";x.style.cssText="width:"+SET.w*SET.z+"px;height:"+SET.h*SET.z+"px";f.width=SET.w;f.height=SET.h;f.style.transform="scale("+SET.z+")";f.src=b+"index.html?demo&still&theme="+(SET.t||"light");x.append(f);c.append(x);g.append(c);
+ f.onload=()=>setTimeout(()=>{const w=f.contentWindow,d=w.document,N=w.NR,st=d.createElement("style");st.textContent="::-webkit-scrollbar{display:none}html{scrollbar-width:none;scrollbar-gutter:auto!important}";d.head.append(st);
+  if(v==="pcrep")N.show("pushup",1);if(v==="log2"){N.go({tab:"log"});w.scrollTo(0,9999)}if(v==="paused"){N.show("plank",1,"go");d.querySelector('[data-p="pause"]').click()}document.title="전후 끝"},600)})}),6500);
+</script>

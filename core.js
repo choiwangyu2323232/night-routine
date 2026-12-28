@@ -108,14 +108,16 @@
     }
     return segs(S, id).reduce(function (a, s) { return a + s.sec; }, 0);
   }
-  function resting(id) { var p = M.MOVES[id].part; return p === "근력" || p === "선택"; }
+  // 이 세트 뒤에 쉬는 시간을 두는지. 이어서 하는 동작(flow)은 마지막 세트 뒤에만 쉰다.
+  function resting(s) { var m = M.MOVES[s.id]; return (m.part === "근력" || m.part === "선택") && !(m.flow && s.set < s.of); }
   function minutes(S, left) {
-    return Math.max(1, Math.round(steps(S).filter(function (s) { return !left || !s.skip; }).reduce(function (a, s) { return a + secOf(S, s.id) + (resting(s.id) ? S.v3.set.rest : 0); }, 0) / 60));
+    return Math.max(1, Math.round(steps(S).filter(function (s) { return !left || !s.skip; }).reduce(function (a, s) { return a + secOf(S, s.id) + (resting(s) ? S.v3.set.rest : 0); }, 0) / 60));
   }
 
   // 세트 하나를 마쳤을 때. 하나라도 하면 그날이 남고, 다 하면 옛 판과 같은 history에도 넣는다.
   function mark(S, id, now) {
     S.counts[id] = Math.min((S.counts[id] || 0) + 1, M.MOVES[id].sets);
+    delete S.v3.undo;
     note(S, now);
   }
   function note(S) {
@@ -129,7 +131,42 @@
     S.topDays[id] = t.slice(-10);
   }
   function ready(S, id) { var m = M.MOVES[id]; return !!m.levels && lv(S, id) < m.levels.length - 1 && (S.topDays[id] || []).length >= 2; }
-  function level(S, id, L) { S.levels[id] = Math.max(0, Math.min(L, M.MOVES[id].levels.length - 1)); S.topDays[id] = []; }
+  // 권하는 대로 올린 단계는 적어 둔다. 그날 기록을 지울 때 함께 되돌리기 위해서다.
+  function level(S, id, L) {
+    if (ready(S, id) && L === lv(S, id) + 1) S.v3.ups = (S.v3.ups || []).concat({ id: id, on: S.date, from: L - 1, to: L, top: S.topDays[id] }).slice(-20);
+    S.levels[id] = Math.max(0, Math.min(L, M.MOVES[id].levels.length - 1)); S.topDays[id] = [];
+  }
+
+  // 하루 기록을 통째로 지운다: 달력, 횟수를 채운 날, 오늘 센 것, 하던 운동, 그날 권해서 올린 단계.
+  // 지운 것은 v3.undo에 하나만 남겨 되돌릴 수 있게 한다. 되돌린 단계의 이름표를 돌려준다.
+  function clear(S, k) {
+    var v = S.v3, i = S.history.indexOf(k), now = k === S.date, u = { on: S.date, k: k, log: v.log[k], hist: i >= 0, top: [], lv: [], ups: [] };
+    if (!day(S, k)) return [];
+    delete v.log[k]; if (i >= 0) S.history.splice(i, 1);
+    if (now) { u.counts = S.counts; S.counts = {}; }
+    if (v.run && v.run.date === k) { u.run = v.run; v.run = null; }
+    (v.ups || []).slice().reverse().forEach(function (p) {
+      if (p.on !== k) return; u.ups.unshift(p);
+      if (S.levels[p.id] !== p.to) return;
+      u.lv.push({ id: p.id, to: p.to, top: S.topDays[p.id] }); S.levels[p.id] = p.from; S.topDays[p.id] = p.top.slice();
+    });
+    if (u.ups.length) v.ups = v.ups.filter(function (p) { return p.on !== k; });
+    Object.keys(S.topDays).forEach(function (id) { var j = S.topDays[id].indexOf(k); if (j >= 0) { u.top.push(id); S.topDays[id] = S.topDays[id].filter(function (d) { return d !== k; }); } });
+    v.undo = u;
+    return u.lv.map(function (p) { return p.id; });
+  }
+  function canUndo(S) { var u = S.v3.undo; return !!u && u.on === S.date; }
+  function undo(S) {
+    if (!canUndo(S)) return;
+    var v = S.v3, u = v.undo; delete v.undo;
+    if (u.log) v.log[u.k] = u.log;
+    if (u.hist) { S.history.push(u.k); S.history.sort(); }
+    if (u.k === S.date) S.counts = u.counts || {};
+    if (u.run) v.run = u.run;
+    u.top.forEach(function (id) { S.topDays[id] = (S.topDays[id] || []).concat(u.k).sort(); });
+    u.lv.slice().reverse().forEach(function (p) { S.levels[p.id] = p.to; S.topDays[p.id] = p.top; });
+    if (u.ups.length) v.ups = (v.ups || []).concat(u.ups);
+  }
 
   // 그날의 상태: 2 다 함, 1 일부, 0 없음
   function day(S, k) { if (S.history.indexOf(k) >= 0) return 2; var l = S.v3.log[k]; return l ? (l.full ? 2 : 1) : 0; }
@@ -153,7 +190,7 @@
   function backup(S, now) { return JSON.stringify({ app: "night-routine", saved: (now || new Date()).toISOString(), data: S }, null, 1); }
 
   var api = { KEY: KEY, key: key, parse: parse, add: add, today: today, open: open, roll: roll, lv: lv, at: at, amt: amt, setsOf: setsOf, rounds: rounds, ids: ids, count: count, done: done,
-    allDone: allDone, steps: steps, segs: segs, secOf: secOf, resting: resting, minutes: minutes, mark: mark, top: top, ready: ready, level: level, day: day, monday: monday, week: week,
+    allDone: allDone, steps: steps, segs: segs, secOf: secOf, resting: resting, minutes: minutes, mark: mark, top: top, ready: ready, level: level, clear: clear, undo: undo, canUndo: canUndo, day: day, monday: monday, week: week,
     wcount: wcount, streak: streak, days: days, restore: restore, backup: backup };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.NRC = api;
 })(typeof window !== "undefined" ? window : this);

@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<rect width="512" height="512" fill="#e08a16"/>
-<mask id="moon">
-  <rect width="512" height="512" fill="#000"/>
-  <circle cx="236" cy="256" r="156" fill="#fff"/>
-  <circle cx="300" cy="248" r="128" fill="#000"/>
-</mask>
-<rect width="512" height="512" fill="#1d1406" mask="url(#moon)"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3a43a"/>
+      <stop offset="1" stop-color="#d4780c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <path fill="#ffffff" d="M300 148A132 132 0 1 0 300 364A108 108 0 0 1 300 148Z"/>
 </svg>

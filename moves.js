@@ -33,6 +33,8 @@
   function draw(fig, t) {
     var p = mix(fig.a, fig.b || fig.a, t), hot = fig.hot || [], pr = fig.prop || {}, s = "";
     var is = function (k) { return hot.indexOf(k) >= 0 ? " hot" : ""; };
+    // 까치발: 발끝은 발판에 붙어 있고 발목이 그 둘레로 오르내린다
+    if (fig.toe) { var ta = p.tn * Math.PI / 180; p.fn = [fig.toe[0] - 11 * Math.cos(ta), fig.toe[1] - 11 * Math.sin(ta)]; }
     var ln = ik(p.hip, p.fn, TH, SH, p.kb || 1), lf = ik(p.hip, p.ff, TH, SH, p.kbf || p.kb || 1);
     var an = ik(p.sho, p.hn, UA, FA, p.eb || -1), af = ik(p.sho, p.hf, UA, FA, p.ebf || p.eb || -1);
     s += '<path class="fl" d="M8 152H232"/>';
@@ -40,12 +42,13 @@
     if (pr.wall) s += '<rect class="bx" x="' + pr.wall + '" y="8" width="7" height="143" rx="2"/>';
     var far = fig.front ? "lb" : "lb far";
     s += limb(p.sho, af, far + " arm" + (fig.front ? is("arm") : is("armf"))) + limb(p.hip, lf, far + (fig.front ? "" : is("legf"))) + foot(lf.end, p.tf, far + " ft");
-    if (pr.db && (fig.front || pr.db === 2)) s += bell(af.end, true);
+    if (pr.db && (fig.front || pr.db === 2 || pr.db === "far")) s += bell(af.end, true);
     var mx = (p.sho[0] + p.hip[0]) / 2, my = (p.sho[1] + p.hip[1]) / 2 + (p.arch || 0);
     s += '<path class="tr' + is("trunk") + '" d="M' + pt(p.sho) + "Q" + n(mx) + " " + n(my) + " " + pt(p.hip) + '"/>';
     s += '<circle class="hd" cx="' + n(p.head[0]) + '" cy="' + n(p.head[1]) + '" r="9.5"/>';
     s += limb(p.hip, ln, "lb" + is("leg")) + foot(ln.end, p.tn, "lb ft");
     if (is("thigh")) s += '<path class="lb hot" d="M' + pt(p.hip) + "L" + pt(ln.mid) + '"/>';
+    if (is("calf")) s += '<path class="lb hot" d="M' + pt(ln.mid) + "L" + pt(ln.end) + '"/>';
     if (is("hipf")) s += '<path class="lb hot" d="M' + pt(p.hip) + "L" + pt(lf.mid) + '"/>';
     if (is("glute")) s += '<circle class="gl" cx="' + n(p.hip[0]) + '" cy="' + n(p.hip[1]) + '" r="8.5"/>';
     s += limb(p.sho, an, "halo") + limb(p.sho, an, "lb arm" + is("arm"));
@@ -55,7 +58,7 @@
       if (pr.band === "row2") s += '<path class="bd" d="M' + n(fx) + " " + n(fy + 7) + "L" + n(an.end[0]) + " " + n(an.end[1] + 5) + '"/>';
     }
     if (pr.band === "back") s += '<path class="bd" d="M' + n(an.end[0] + 6) + " " + n(an.end[1]) + "Q" + n(p.sho[0] + 12) + " " + n(p.sho[1] + 4) + " " + n(p.sho[0] + 4) + " " + n(p.sho[1] - 8) + "Q" + n(p.sho[0] - 6) + " " + n(p.sho[1] - 13) + " " + n(p.sho[0] - 16) + " " + n(p.sho[1] - 4) + '"/>';
-    if (pr.db) s += bell(an.end, false);
+    if (pr.db && pr.db !== "far") s += bell(an.end, false);
     return s;
   }
   function bell(p, dim) {
@@ -87,6 +90,10 @@
   var spk = { sho: [156, 118], hip: [114, 129], head: [173, 109], hn: [180, 147], hf: [156, 74], fn: [41, 143], ff: [41, 139], tn: -60, tf: -60, eb: -1 };
   var spkn = { sho: [156, 118], hip: [118, 136], head: [173, 109], hn: [180, 147], hf: [156, 74], fn: [54, 136], ff: [55, 133], tn: 200, tf: 200, eb: -1 };
 
+  // 발판 끝에서 한 발로: 뒤꿈치가 발판보다 낮은 데서 끝까지 올라간다
+  var calfA = { sho: [119, 26], hip: [117, 70], head: [122, 8], hn: [157, 38], hf: [121, 74], fn: [116, 142], ff: [95, 124], tn: -25, tf: 120, eb: 1 };
+  var calfB = P(calfA, { sho: [121, 13], hip: [119, 57], head: [124, -5], hf: [123, 61], ff: [97, 111], tn: 48 });
+
   var FIG = {
     cat: { a: { sho: [154, 103], hip: [110, 108], head: [169, 116], hn: [156, 149], hf: [159, 149], fn: [76, 146], ff: [78, 146], tn: 190, tf: 190, arch: -20 },
            b: { sho: [156, 104], hip: [110, 106], head: [173, 92], arch: 16 }, hot: ["trunk"], tempo: [2, .5, 2, .5] },
@@ -110,6 +117,8 @@
     plank: { a: plk, b: P(plk, { sho: [158, 118], hip: [115, 127] }), hot: ["trunk"], tempo: [2, 0, 2, 0] },
     sideknee: { a: spkn, b: P(spkn, { hip: [118, 135] }), hot: ["trunk"], tempo: [2, 0, 2, 0] },
     side: { a: spk, b: P(spk, { hip: [114, 128] }), hot: ["trunk"], tempo: [2, 0, 2, 0] },
+    calf: { a: calfA, b: calfB, hot: ["calf"], toe: [126, 137], prop: { box: [122, 141, 38], wall: 159 }, tempo: [1, .3, 3, .2] },
+    calfdb: { a: calfA, b: calfB, hot: ["calf"], toe: [126, 137], prop: { box: [122, 141, 38], wall: 159, db: "far" }, tempo: [1, .3, 3, .2] },
     ham: { a: { sho: [90, 98], hip: [80, 140], head: [96, 81], hn: [122, 118], hf: [118, 120], fn: [152, 143], ff: [106, 144], tn: -85, tf: 0, eb: -1 },
            b: { sho: [108, 107], head: [122, 96], hn: [146, 131], hf: [142, 133] }, hot: ["leg"], tempo: [4, 2, 4, 0] },
     hip: { a: { sho: [106, 66], hip: [102, 109], head: [109, 48], hn: [134, 106], hf: [130, 106], fn: [142, 146], ff: [48, 144], tf: 185, eb: -1 },
@@ -161,6 +170,13 @@
         { name: "사이드 플랭크", lo: 15, hi: 25, side: 1, fig: "side" }],
       cue: ["엉덩이가 처지거나 솟지 않게 한 줄로 버팁니다.", "숨을 참지 않습니다."],
       why: "버티는 몸통 운동이 젊은 성인의 몸통 지구력을 늘렸습니다. 버드독과 브릿지를 가볍게 하는 구성은 효과가 없어 뺐습니다.", ref: "Son 2023 · Prat-Luri 2025" },
+    // flow: 한쪽을 하는 동안 다른 쪽이 쉬므로 세트 사이에 쉬는 시간을 두지 않는다
+    calf: { part: "근력", kind: "reps", sets: 3, flow: true, area: "종아리", levels: [
+        { name: "한 발 카프 레이즈", lo: 10, hi: 10, side: 1, fig: "calf" },
+        { name: "한 발 카프 레이즈, 횟수 늘리기", lo: 12, hi: 15, side: 1, fig: "calf" },
+        { name: "덤벨 든 한 발 카프 레이즈", lo: 12, hi: 15, side: 1, fig: "calfdb" }],
+      cue: ["1초에 끝까지 올라가고 3초에 걸쳐 내려옵니다.", "문턱이나 계단 맨 아래 칸 끝에 발 앞쪽만 올리고 한 손으로 벽을 짚습니다.", "뒤꿈치가 발판보다 낮아질 때까지 내려옵니다. 무릎은 폅니다.", "한쪽을 하는 동안 다른 쪽이 쉬니 세트 사이에 따로 쉬지 않습니다.", "한 발이 버거우면 두 발로 올라가 한 발로 내려옵니다."],
+      why: "다른 동작에 종아리 운동이 없어 넣었습니다. 맨몸으로 주 3회, 6주 한 12명은 종아리 근력과 발목이 굽는 범위가 함께 늘었습니다. 평소 운동을 안 하던 젊은 남성의 작은 시험입니다.", ref: "Murakami 2025" },
     dumbbell: { part: "선택", kind: "reps", sets: 1, area: "어깨", name: "덤벨 옆으로 들기", lo: 15, hi: 20, fig: "raise", optional: true,
       cue: ["2kg 덤벨을 어깨 높이까지만 듭니다.", "팔 컬로 바꿔 해도 됩니다."],
       why: "2kg은 가벼워서 횟수를 늘려 거의 지칠 때까지 해야 합니다. 여유 있는 날에만 넣으세요.", ref: "Lopez 2021" },
@@ -179,7 +195,7 @@
   };
 
   // 한 판의 차례. 짝으로 묶은 둘은 번갈아 해서 한쪽이 쉬는 동안 다른 쪽을 쓴다.
-  var BLOCKS = [["catcow"], ["squat", "pushup"], ["bridge", "row"], ["plank"], ["dumbbell"], ["ham"], ["hip"], ["chest"], ["breath"]];
+  var BLOCKS = [["catcow"], ["squat", "pushup"], ["bridge", "row"], ["plank"], ["calf"], ["dumbbell"], ["ham"], ["hip"], ["chest"], ["breath"]];
 
   var api = { FIG: FIG, MOVES: MOVES, BLOCKS: BLOCKS, draw: draw };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.NRM = api;

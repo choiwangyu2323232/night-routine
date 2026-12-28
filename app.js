@@ -68,9 +68,9 @@
   }
 
   /* ───── 화면 옮기기와 뒤로가기 ───── */
-  var at = { tab: "home", move: null }, calM = null;
+  var at = { tab: "home", move: null }, calM = null, pick = null; // pick: 달력에서 고른 날
   function go(v, push) {
-    at = v; if (push) history.pushState(v, "");
+    at = v; pick = null; if (push) history.pushState(v, "");
     render(); window.scrollTo(0, 0);
     var h = document.querySelector("#view h1"); if (h) h.focus({ preventScroll: true });
   }
@@ -87,6 +87,7 @@
     document.querySelectorAll("#tabs button").forEach(function (b) { if (b.dataset.tab === at.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     animate();
   }
+  function redraw() { var y = window.scrollY; render(); window.scrollTo(0, y); }
   var IC = {
     ck: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', ch: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     bk: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -94,6 +95,15 @@
   };
   var WD = ["월", "화", "수", "목", "금", "토", "일"];
   function dstr(k) { var d = C.parse(k); return (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + WD[(d.getDay() + 6) % 7] + "요일"; }
+
+  // 기록 지우기와 되돌리기는 같은 자리에 나온다. 오늘 것은 홈과 끝 화면에, 지난 날은 달력에 있다.
+  function dayName(k) { return k === S.date ? "오늘" : dstr(k).replace(/ .요일$/, ""); }
+  function eraser(k) {
+    var u = S.v3.undo, v = C.day(S, k), l = S.v3.log[k] || {}, t = k === S.date;
+    if (!v && C.canUndo(S) && u.k === k) return '<div class="er"><span>' + dayName(k) + " 기록을 지웠습니다." + (u.lv.length ? " 이날 올린 단계도 되돌렸습니다." : "") + '</span><button type="button" data-act="undo">되돌리기</button></div>';
+    if (!v) return "";
+    return '<div class="er"><span>' + (t ? "오늘 " : "<b>" + dstr(k) + "</b>") + (v === 2 ? "끝까지 했습니다" : l.n ? l.n + "개 했습니다" : "시작만 했습니다") + '</span><button type="button" data-act="clear" data-v="' + k + '">' + (t ? "오늘" : "이날") + " 기록 지우기</button></div>";
+  }
 
   function vHome() {
     var t = S.date, mon = C.monday(t), w = C.week(S, mon), n = w.filter(Boolean).length, st = C.streak(S, t), run = S.v3.run, all = C.allDone(S);
@@ -103,10 +113,10 @@
       var k = C.add(mon, i), c = (v === 2 ? "on" : v === 1 ? "part" : "") + (k === t ? " now" : "");
       h += '<div class="' + c + '" role="img" aria-label="' + WD[i] + "요일 " + (v === 2 ? "다 함" : v ? "일부 함" : "없음") + '">' + WD[i] + "<i>" + (v ? IC.ck : "") + "</i></div>";
     });
-    h += "</div></div>";
+    h += "</div>" + eraser(t) + "</div>";
     var m0 = set("mode"), mins = {}; ["full", "short"].forEach(function (m) { S.v3.set.mode = m; mins[m] = C.minutes(S); }); S.v3.set.mode = m0;
     h += '<div class="seg" role="group" aria-label="길이"><button type="button" data-act="mode" data-v="full" aria-pressed="' + (m0 === "full") + '">전체 약 ' + mins.full + '분</button><button type="button" data-act="mode" data-v="short" aria-pressed="' + (m0 === "short") + '">짧게 약 ' + mins.short + "분</button></div>";
-    var names = { catcow: "준비", squat: "근력 1", bridge: "근력 2", plank: "몸통", dumbbell: "선택", ham: "유연성", breath: "마무리" };
+    var names = { catcow: "준비", squat: "근력 1", bridge: "근력 2", plank: "몸통", calf: "종아리", dumbbell: "선택", ham: "유연성", breath: "마무리" };
     M.BLOCKS.forEach(function (b) {
       b = b.filter(function (id) { return !M.MOVES[id].optional || set("opt"); }); if (!b.length) return;
       var head = names[b[0]], s = C.setsOf(S, b[0]);
@@ -151,8 +161,8 @@
     h += '<div class="cal-h"><button type="button" data-act="cal" data-v="-1" aria-label="지난달">' + IC.bk + "</button><b>" + y + "년 " + mo + '월</b><button type="button" data-act="cal" data-v="1" aria-label="다음 달"' + (cur >= t.slice(0, 7) ? " disabled" : "") + ">" + IC.ch + '</button></div><div class="cal">';
     WD.forEach(function (d) { h += '<span class="d">' + d + "</span>"; });
     for (var i = 0; i < lead; i++) h += "<span></span>";
-    for (i = 1; i <= nd; i++) { var k = cur + "-" + (i < 10 ? "0" : "") + i, v = C.day(S, k); h += '<i class="' + (v === 2 ? "on" : v ? "part" : "") + (k === t && !v ? " now" : "") + '">' + i + "</i>"; }
-    h += '</div><div class="key"><span><i class="f"></i>끝까지 한 날</span><span><i></i>일부만 한 날</span></div><p class="cap" style="margin-top:8px">새벽 4시까지는 전날로 셉니다.</p>';
+    for (i = 1; i <= nd; i++) { var k = cur + "-" + (i < 10 ? "0" : "") + i, v = C.day(S, k), c = '<i class="' + (v === 2 ? "on" : v ? "part" : "") + (k === t && !v ? " now" : "") + '">' + i + "</i>"; h += v ? '<button type="button" data-act="day" data-v="' + k + '" aria-pressed="' + (k === pick) + '" aria-label="' + dstr(k) + (v === 2 ? " 끝까지 함" : " 일부 함") + '">' + c + "</button>" : c; }
+    h += '</div><div class="key"><span><i class="f"></i>끝까지 한 날</span><span><i></i>일부만 한 날</span></div><p class="cap" style="margin-top:8px">새벽 4시까지는 전날로 셉니다.' + (all.length ? " 표시된 날을 누르면 그날 기록을 지울 수 있습니다." : "") + "</p>" + eraser(pick || (C.canUndo(S) ? S.v3.undo.k : ""));
     h += "<h2>설정</h2>";
     h += '<label class="set"><span>화면</span>' + opts("theme", [["light", "밝게"], ["dark", "어둡게"], ["auto", "폰 설정대로"]]) + "</label>";
     h += '<label class="set"><span>쉬는 시간</span>' + opts("rest", [[30, "30초"], [45, "45초"], [60, "60초"], [90, "90초"]]) + "</label>";
@@ -169,7 +179,7 @@
     up.forEach(function (id) {
       h += '<div class="lvl"><b>' + C.at(S, id).name + '</b><p>이틀 동안 횟수를 다 채웠습니다. 다음에는 「' + C.at(S, id, C.lv(S, id) + 1).name + '」로 올릴까요?</p><div class="two"><button type="button" class="btn ghost" data-act="stay" data-v="' + id + '">그대로</button><button type="button" class="btn soft" data-act="up" data-v="' + id + '">올리기</button></div></div>';
     });
-    return h + '<div class="grow"></div><p class="cap" style="text-align:center;margin:24px 0 12px">' + (f.all ? "이제 불을 끄고 주무셔도 됩니다." : "남은 동작은 오늘 안에 이어서 할 수 있습니다.") + '</p><button type="button" class="btn" data-act="home">닫기</button></div>';
+    return h + '<div class="grow"></div><p class="cap" style="text-align:center;margin:24px 0 12px">' + (f.all ? "이제 불을 끄고 주무셔도 됩니다." : "남은 동작은 오늘 안에 이어서 할 수 있습니다.") + '</p><button type="button" class="btn" data-act="home">닫기</button><button type="button" class="lnk" data-act="clear" data-v="' + S.date + '">오늘 기록 지우기</button></div>';
   }
 
   /* ───── 운동 화면 ───── */
@@ -207,8 +217,9 @@
     tone(660, .3); buzz(200);
     var nx = P.st[P.i + 1];
     if (!nx) { P.i++; return finish(); }
-    if (C.resting(s.id)) { P.ph = "rest"; P.from = s; P.i++; P.tot = +set("rest"); P.end = Date.now() + P.tot * 1000; draw(); say("쉬는 시간. 다음은 " + C.at(S, nx.id).name); }
-    else { P.i++; work(); }
+    P.again = 0;
+    if (C.resting(s)) { P.ph = "rest"; P.from = s; P.i++; P.tot = +set("rest"); P.end = Date.now() + P.tot * 1000; draw(); say("쉬는 시간. 다음은 " + C.at(S, nx.id).name); }
+    else { P.i++; if (nx.id === s.id) P.again = Date.now(); work(); }
   }
   function skip() { P.i++; if (P.i >= P.st.length) finish(); else work(); }
   function finish() {
@@ -251,7 +262,7 @@
       var fr = P.from, fx = C.at(S, fr.id), ask = fr.set === fr.of && fx.kind === "reps" && M.MOVES[fr.id].levels;
       h += '<div class="pmid"><div class="pl">쉬는 시간</div><div class="pb" id="pbn" role="timer">' + Math.max(0, Math.ceil((P.end - Date.now()) / 1000)) + '</div><div class="pbar"><i id="pbr" style="width:100%"></i></div>';
       h += '<div class="nx">' + (x.fig ? svg(x.fig, 0, true) : "") + "<div><small>다음 · " + tag + "</small><b>" + x.name + "</b><small>" + C.amt(x, C.rounds(S)) + "</small></div></div>";
-      if (ask) h += '<div class="ask"><p>' + fx.name + (fr.of > 1 ? ", 두 세트 모두 " : ", ") + fx.hi + '회까지 하셨습니까?</p><div class="r2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" data-p="no" aria-pressed="' + (P.ans[fr.id] === false) + '">아직입니다</button><button type="button" data-p="yes" aria-pressed="' + (P.ans[fr.id] === true) + '">다 채웠습니다</button></div></div>';
+      if (ask) h += '<div class="ask"><p>' + fx.name + (fr.of > 1 ? ", " + ["", "", "두", "세"][fr.of] + " 세트 모두 " : ", ") + fx.hi + '회까지 하셨습니까?</p><div class="r2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" data-p="no" aria-pressed="' + (P.ans[fr.id] === false) + '">아직입니다</button><button type="button" data-p="yes" aria-pressed="' + (P.ans[fr.id] === true) + '">다 채웠습니다</button></div></div>';
       h += '</div><div class="pa"><div class="r2"><button type="button" class="btn ghost" data-p="m15">15초 줄이기</button><button type="button" class="btn ghost" data-p="p15">15초 늘리기</button></div><button type="button" class="btn big" data-p="next">바로 시작</button></div>';
     } else {
       var g = P.g[P.k];
@@ -274,7 +285,7 @@
     var b = e.target.closest("[data-p]"); if (!b || !P) return; var a = b.dataset.p;
     if (a === "close") leave();
     else if (a === "sound") { S.v3.set.sound = !set("sound"); save(); b.innerHTML = set("sound") ? IC.on : IC.off; b.setAttribute("aria-label", "소리 " + (set("sound") ? "끄기" : "켜기")); }
-    else if (a === "done") stepDone(true);
+    else if (a === "done") { if (Date.now() - (P.again || 0) > 600) stepDone(true); } // 같은 동작이 바로 이어질 때 두 번 눌려 두 세트로 세지 않게
     else if (a === "skip") skip();
     else if (a === "tskip") { if (P.x.kind === "hold" && P.lo && P.k === P.g.length - 1) stepDone(false); else skip(); }
     else if (a === "next") work();
@@ -295,8 +306,11 @@
     else if (a === "mode") { S.v3.set.mode = v; save(); render(); }
     else if (a === "move") go({ tab: at.tab, move: v }, true);
     else if (a === "back") history.back();
-    else if (a === "level") { if (+b.dataset.n !== C.lv(S, v)) { C.level(S, v, +b.dataset.n); save(); var y = window.scrollY; render(); window.scrollTo(0, y); } }
-    else if (a === "cal") { var c = (calM || S.date.slice(0, 7)) + "-01", d = C.parse(c); d.setMonth(d.getMonth() + +v); calM = C.key(d).slice(0, 7); render(); }
+    else if (a === "level") { if (+b.dataset.n !== C.lv(S, v)) { C.level(S, v, +b.dataset.n); save(); redraw(); } }
+    else if (a === "day") { pick = pick === v ? null : v; redraw(); }
+    else if (a === "clear") { C.clear(S, v); save(); pick = null; if (at.fin) go({ tab: "home" }); else redraw(); say(dayName(v) + " 기록을 지웠습니다. 되돌릴 수 있습니다."); }
+    else if (a === "undo") { v = S.v3.undo.k; C.undo(S); save(); redraw(); say(dayName(v) + " 기록을 되돌렸습니다."); }
+    else if (a === "cal") { pick = null; var c = (calM || S.date.slice(0, 7)) + "-01", d = C.parse(c); d.setMonth(d.getMonth() + +v); calM = C.key(d).slice(0, 7); render(); }
     else if (a === "up") { C.level(S, v, C.lv(S, v) + 1); save(); render(); }
     else if (a === "stay") { S.topDays[v] = []; save(); render(); }
     else if (a === "home") go({ tab: "home" });

@@ -93,7 +93,10 @@ h2{margin:32px 0 4px;font-size:var(--f2);font-weight:700;line-height:1.4;letter-
 .blk-h{display:flex;align-items:center;justify-content:space-between;font-size:var(--f5);color:var(--muted);padding-bottom:4px;border-bottom:1px solid var(--line)}
 .blk-h h2{margin:0;font-size:inherit;line-height:inherit;letter-spacing:inherit;color:var(--ink)}
 .row,.lad button{position:relative;isolation:isolate}
-.row::before,.lad button::before{content:"";position:absolute;inset:4px -8px;z-index:-1;border-radius:var(--r1)} /* 올리거나 누를 때만 칠해지는 자리 */
+.row::before,.lad button::before{content:"";position:absolute;inset:4px -8px;z-index:-1;border-radius:var(--r1)} /* 올리거나 누를 때만 칠해지는 자리. 키보드 테두리도 여기에 둘러 모서리를 맞춘다 */
+.row:focus-visible,.lad button:focus-visible{outline:0}
+.row:focus-visible::before,.lad button:focus-visible::before{outline:3px solid var(--accent-ink)}
+.tabbar button{border-radius:var(--r1);outline-offset:-4px}.back,.lnk,.er button{border-radius:var(--r1)}
 .row{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:8px 0;text-align:left;border-bottom:1px solid var(--line)}
 .row .th{width:84px;flex:none}
 .row .tx{flex:1;min-width:0}

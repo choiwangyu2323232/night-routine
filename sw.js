@@ -1,14 +1,14 @@
 // 오프라인에서도 열리도록 앱 파일을 저장해 둔다. 앱을 고칠 때마다 VERSION을 올리면 폰에 새 판이 반영된다.
-var VERSION = "v3-12";
+var VERSION = "v3-13";
 var CACHE = "night-routine-" + VERSION;
 var FILES = ["./", "index.html", "moves.js", "core.js", "scene.js", "app.js", "manifest.webmanifest", "pwa-192.png", "pwa-512.png", "pwa-maskable.png", "fonts/NightRoutineSans.woff2",
   // 자라는 첫 화면의 그림. 그림을 바꿀 때는 파일 이름도 바꾼다
-  "scene/moon.json", "scene/earth.webp", "scene/moon_base_day.webp", "scene/moon_base_fire.webp", "scene/moon_base_moon.webp", "scene/moon_items_day.webp", "scene/moon_items_fire.webp", "scene/moon_items_moon.webp", "scene/rabbit2_day.webp", "scene/rabbit2_fire.webp", "scene/rabbit_day.webp", "scene/rabbit_fire.webp", "scene/shiba_day.webp", "scene/shiba_fire.webp"];
+  "scene/moon2.json", "scene/earth.webp", "scene/moon_base_day.webp", "scene/moon_base_fire.webp", "scene/moon_base_moon.webp", "scene/moon_items_day.webp", "scene/moon_items_fire.webp", "scene/moon_items_moon.webp", "scene/rabbit-idle.webp", "scene/rabbit-walk.webp", "scene/rabbit-squat.webp", "scene/rabbit-push.webp", "scene/rabbit-situp.webp", "scene/rabbit-sit.webp", "scene/rabbit-jump.webp", "scene/rabbit-cheer.webp", "scene/rabbit-wave.webp", "scene/rabbit-held.webp", "scene/rabbit-sleep.webp", "scene/rabbit2-idle.webp", "scene/rabbit2-walk.webp", "scene/rabbit2-squat.webp", "scene/rabbit2-pound.webp", "scene/rabbit2-jump.webp", "scene/rabbit2-cheer.webp", "scene/rabbit2-held.webp", "scene/shiba-idle.webp", "scene/shiba-sit.webp", "scene/shiba-wave.webp", "scene/shiba-jump.webp", "scene/shiba-cheer.webp", "scene/shiba-held.webp"];
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) {
-    return c.addAll(FILES.map(function (u) { return new Request(u, { cache: "no-cache" }); }));
-  }).then(function () { return self.skipWaiting(); }));
+  // 앱을 여는 순간에 몰리지 않게 셋씩 차례로 받는다. 하나라도 못 받으면 다음에 열 때 처음부터 다시 받고, 그동안은 옛 판이 남는다
+  function some(c, i) { return i < FILES.length ? c.addAll(FILES.slice(i, i + 3).map(function (u) { return new Request(u, { cache: "no-cache" }); })).then(function () { return some(c, i + 3); }) : self.skipWaiting(); }
+  e.waitUntil(caches.open(CACHE).then(function (c) { return some(c, 0); }));
 });
 self.addEventListener("activate", function (e) {
   // 축산기사·아이엘츠 앱도 같은 주소를 쓴다. 이 앱의 옛 판만 지운다.

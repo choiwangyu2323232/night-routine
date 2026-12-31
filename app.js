@@ -26,14 +26,14 @@
   var CLIPS = { squat: "squat", pushup: "push" };
   function grown() {
     var L = C.ids(S), n = L.filter(function (id) { return C.done(S, id); }).length, st = C.steps(S), i = C.next(st, 0);
-    return { days: C.days(S).length, part: n / L.length, all: n === L.length, hour: hour(), dark: dark, next: st[i] && CLIPS[st[i].id] };
+    return { days: C.days(S).length, dates: C.days(S), part: n / L.length, all: n === L.length, hour: hour(), dark: dark, next: st[i] && CLIPS[st[i].id] };
   }
   function light() { return mountScene.light(hour(), dark); }
   function hour() { return DEMO && Q.has("hour") ? +Q.get("hour") : new Date().getHours(); }
   function paint(h) { var p = light(); h.dataset.ink = p.ink; h.style.background = "linear-gradient(" + p.s.join(",") + ")"; tint(); } // 그림을 받는 동안에도 하늘은 보인다
   function mountHero() {
     var h = document.querySelector("#view .hero"); if (!h) return tint(); paint(h);
-    if (!ART) { if (!asked) { asked = true; mountScene.load("scene/", function (a) { ART = a; mountHero(); }, function () { asked = false; }); } return; } // 못 받았으면 다음에 화면을 그릴 때 다시 받는다
+    if (!ART) { if (!asked) { asked = true; mountScene.load("moon/", function (a) { ART = a; mountHero(); }, function () { asked = false; }); } return; } // 못 받았으면 다음에 화면을 그릴 때 다시 받는다
     h.insertBefore(heroBox, h.firstChild); var v = grown();
     if (!hero) hero = mountScene(heroBox, v, ART); else hero.update(v);
     if (before && before.date === S.date) { if (v.all && !before.all) hero.celebrate(); else if (v.part > before.part) hero.cheer(); }
@@ -144,7 +144,7 @@
   // 다음에 생길 것. 이름과 날 수는 scene.js의 차례를 따른다.
   function growLine(n) {
     var x = mountScene.next(n), d = x ? x.day - n : 0;
-    return n ? n + "일째" + (x ? " · " + x.name + "까지 " + d + "일" : "") : "한 번 하면 첫 별이 뜹니다";
+    return n ? n + "일째" + (x ? " · " + x.name + "까지 " + d + "일" : "") : "한 번 하면 밤하늘에 첫 별이 뜹니다";
   }
   function lens() {
     var m0 = set("mode"), mins = {}; ["full", "short"].forEach(function (m) { S.v3.set.mode = m; mins[m] = C.minutes(S); }); S.v3.set.mode = m0;

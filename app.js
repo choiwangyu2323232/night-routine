@@ -7,27 +7,49 @@
   var ok = true, S;
 
   function load() {
-    if (DEMO) return demo();
+    if (DEMO) return demo(Q.has("days") ? +Q.get("days") : 15);
     try { var v = localStorage.getItem(C.KEY); return v ? JSON.parse(v) : null; } catch (e) { ok = false; return null; }
   }
   function save() { if (DEMO) return; try { localStorage.setItem(C.KEY, JSON.stringify(S)); } catch (e) { ok = false; } }
-  function demo() {
-    var t = C.today(), h = [], off = [1, 3, 6, 8, 10, 13, 15, 16, 20, 22, 24, 27, 29, 31, 34];
-    off.forEach(function (n) { h.push(C.add(t, -n)); });
-    var l = {}; l[C.add(t, -4)] = { n: 5, of: 10, mode: "full" }; l[C.add(t, -18)] = { n: 4, of: 10, mode: "full" };
+  function demo(N) {
+    var t = C.today(), h = [], i; for (i = 0; i < N; i++) h.push(C.add(t, -(Math.floor(i / 3) * 7 + [1, 3, 5][i % 3])));
+    var l = {};
     return { levels: { squat: 1, pushup: 1, bridge: 1, row: 0 }, topDays: { pushup: [C.add(t, -3)] }, history: h, date: t, counts: {}, v3: { log: l, set: {} } };
   }
   S = C.open(load());
   ["theme", "layout", "mode"].forEach(function (k) { if (DEMO && Q.get(k)) S.v3.set[k] = Q.get(k); });
   function set(k) { return S.v3.set[k]; }
 
+  /* ───── 자라는 첫 화면 ─────
+     운동한 날 수만큼 별이 뜨고 살림이 늘어난다. 기록을 읽기만 하고, 그림은 scene.js가 그린다. */
+  var ART = null, asked = false, hero = null, heroBox = document.createElement("div"), before = null, dark = false; heroBox.className = "cv";
+  var CLIPS = { squat: "squat", pushup: "push" };
+  function grown() {
+    var L = C.ids(S), n = L.filter(function (id) { return C.done(S, id); }).length, st = C.steps(S), i = C.next(st, 0);
+    return { days: C.days(S).length, part: n / L.length, all: n === L.length, hour: hour(), dark: dark, next: st[i] && CLIPS[st[i].id] };
+  }
+  function light() { return mountScene.light(hour(), dark); }
+  function hour() { return DEMO && Q.has("hour") ? +Q.get("hour") : new Date().getHours(); }
+  function paint(h) { var p = light(); h.dataset.ink = p.ink; h.style.background = "linear-gradient(" + p.s.join(",") + ")"; tint(); } // 그림을 받는 동안에도 하늘은 보인다
+  function mountHero() {
+    var h = document.querySelector("#view .hero"); if (!h) return tint(); paint(h);
+    if (!ART) { if (!asked) { asked = true; mountScene.load("scene/", function (a) { ART = a; mountHero(); }, function () { asked = false; }); } return; } // 못 받았으면 다음에 화면을 그릴 때 다시 받는다
+    h.insertBefore(heroBox, h.firstChild); var v = grown();
+    if (!hero) hero = mountScene(heroBox, v, ART); else hero.update(v);
+    if (before && before.date === S.date) { if (v.all && !before.all) hero.celebrate(); else if (v.part > before.part) hero.cheer(); }
+    before = { date: S.date, part: v.part, all: v.all };
+  }
+  setInterval(function () { var h = document.querySelector("#view .hero"); if (h && hero && !document.hidden) { hero.update(grown()); paint(h); } }, 30000);
+
   /* ───── 화면 밝기 ───── */
   var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
   function theme() {
     var t = set("theme"); if (t === "auto") t = mq && mq.matches ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", t);
-    document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#ffffff" : "#171512";
+    dark = t !== "light"; var h = document.querySelector("#view .hero"); if (h) paint(h); else tint(); if (hero) hero.update(grown());
   }
+  // 폰 윗줄 색: 첫 화면에서는 하늘에 맞추고, 다른 화면에서는 바탕에 맞춘다
+  function tint() { document.querySelector('meta[name="theme-color"]').content = document.querySelector("#view .hero") && $("player").hidden ? light().s[0] : dark ? "#171512" : "#ffffff"; }
   if (mq && mq.addEventListener) mq.addEventListener("change", theme);
 
   /* ───── 그림 움직이기: 동작마다 정한 박자로 오간다 ─────
@@ -87,18 +109,18 @@
   }
   function title() { var h = document.querySelector("#view h1"); if (h) h.focus({ preventScroll: true }); }
   window.addEventListener("popstate", function (e) {
-    var from = P || closed ? '[data-act="start"]' : at.move ? '[data-act="move"][data-v="' + at.move + '"]' : "";
+    var from = P || closed ? '[data-act="start"]' : at.move ? '[data-act="move"][data-v="' + at.move + '"]' : at.list ? '[data-act="list"]' : "";
     closed = false; if (P) leave(true);
     at = e.state || { tab: "home" }; if (at.play || at.fin) at = { tab: "home" };
     render(); focus(from);
   });
   function render() {
     C.roll(S);
-    var v = at.fin ? vFin() : at.move ? vMove(at.move) : at.tab === "moves" ? vMoves() : at.tab === "log" ? vLog() : vHome();
+    var v = at.fin ? vFin() : at.move ? vMove(at.move) : at.tab === "moves" ? vMoves() : at.tab === "log" ? vLog() : at.list ? vList() : vHome();
     $("view").innerHTML = v;
     $("tabs").hidden = !!at.fin;
     document.querySelectorAll("#tabs button").forEach(function (b) { if (b.dataset.tab === at.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-    animate();
+    mountHero(); animate();
   }
   function redraw(q) { var y = window.scrollY; q = q || held($("view")); render(); window.scrollTo(0, y); focus(q); }
   var IC = {
@@ -119,30 +141,48 @@
     return '<div class="er"><span>' + (t ? "오늘 " : "<b>" + dstr(k) + "</b>") + (v === 2 ? "끝까지 했습니다" : l.n ? l.n + "개 했습니다" : "시작만 했습니다") + '</span><button type="button" data-act="clear" data-v="' + k + '">' + (t ? "오늘" : "이날") + " 기록 지우기</button></div>";
   }
 
+  // 다음에 생길 것. 이름과 날 수는 scene.js의 차례를 따른다.
+  function growLine(n) {
+    var x = mountScene.next(n), d = x ? x.day - n : 0;
+    return n ? n + "일째" + (x ? " · " + x.name + "까지 " + d + "일" : "") : "한 번 하면 첫 별이 뜹니다";
+  }
+  function lens() {
+    var m0 = set("mode"), mins = {}; ["full", "short"].forEach(function (m) { S.v3.set.mode = m; mins[m] = C.minutes(S); }); S.v3.set.mode = m0;
+    return '<div class="seg" role="group" aria-label="길이"><button type="button" data-act="mode" data-v="full" aria-pressed="' + (m0 === "full") + '">전체 약\u00a0' + mins.full + '분</button><button type="button" data-act="mode" data-v="short" aria-pressed="' + (m0 === "short") + '">짧게 약\u00a0' + mins.short + "분</button></div>";
+  }
+  function dock() {
+    var all = C.allDone(S), run = S.v3.run;
+    return '<div class="dockbar"><button type="button" class="btn' + (all ? " soft" : "") + '" data-act="start">' + (all ? "한 번 더 하기" : run || C.ids(S).some(function (i) { return C.count(S, i); }) ? "이어서 하기 <small>약 " + C.minutes(S, true) + "분 남음</small>" : "운동 시작") + "</button></div>";
+  }
   function vHome() {
-    var t = S.date, mon = C.monday(t), w = C.week(S, mon), n = w.filter(Boolean).length, st = C.streak(S, t), run = S.v3.run, all = C.allDone(S);
-    var h = '<div class="wrap dock"><div class="date">' + dstr(t) + '</div><h1 tabindex="-1">' + (all ? "오늘 운동을 마쳤습니다" : "오늘 운동") + "</h1>";
-    h += '<div class="week"><div class="wk-t"><b>이번 주 ' + n + "회</b><span>" + (st ? "주 3회 채운 지 " + st + "주째" : "목표는 주 3~4회") + '</span></div><div class="wk-d">';
+    var t = S.date, mon = C.monday(t), w = C.week(S, mon), n = w.filter(Boolean).length, st = C.streak(S, t), all = C.allDone(S), D = C.days(S).length;
+    var h = '<div class="wrap dock"><section class="hero" aria-label="운동한 날만큼 자라는 그림"><div class="hd"><div class="date">' + dstr(t) + '</div><h1 tabindex="-1">' + (all ? "오늘 운동 끝" : "오늘 운동") + '</h1><p class="gr">' + growLine(D) + "</p></div></section>";
+    h += '<div class="sheet"><div class="week"><div class="wk-t"><b>이번 주 ' + n + "회</b><span>" + (st ? "주 3회 채운 지 " + st + "주째" : "목표는 주 3~4회") + '</span></div><div class="wk-d">';
     w.forEach(function (v, i) {
       var k = C.add(mon, i), c = (v === 2 ? "on" : v === 1 ? "part" : "") + (k === t ? " now" : "");
       h += '<div class="' + c + '" role="img" aria-label="' + WD[i] + "요일 " + (v === 2 ? "다 함" : v ? "일부 함" : "없음") + '">' + WD[i] + "<i>" + (v ? IC.ck : "") + "</i></div>";
     });
-    h += "</div>" + eraser(t) + "</div>";
-    var m0 = set("mode"), mins = {}; ["full", "short"].forEach(function (m) { S.v3.set.mode = m; mins[m] = C.minutes(S); }); S.v3.set.mode = m0;
-    h += '<div class="seg" role="group" aria-label="길이"><button type="button" data-act="mode" data-v="full" aria-pressed="' + (m0 === "full") + '">전체 약\u00a0' + mins.full + '분</button><button type="button" data-act="mode" data-v="short" aria-pressed="' + (m0 === "short") + '">짧게 약\u00a0' + mins.short + "분</button></div>";
-    var names = { catcow: "준비", squat: "근력 1", bridge: "근력 2", plank: "몸통", calf: "종아리", dumbbell: "선택", ham: "유연성", breath: "마무리" };
+    h += "</div></div>" + lens();
+    var L = C.ids(S), left = L.filter(function (id) { return !C.done(S, id); }), x = C.at(S, left[0] || L[0]);
+    h += '<button type="button" class="row" data-act="list"><span class="th">' + (x.fig ? svg(x.fig, 0, true) : '<div class="brth"></div>') + '</span><span class="tx"><span class="nm">오늘 동작 ' + L.length + '개</span><span class="am">' + (left.length ? (left.length < L.length ? L.length - left.length + "개 했음 · 다음 " : "처음은 ") + x.name : "모두 했습니다") + '</span></span><span class="st">' + IC.ch + "</span></button>";
+    return h + eraser(t) + "</div>" + dock() + "</div>";
+  }
+  function vList() {
+    return '<div class="wrap dock"><button type="button" class="back" data-act="back">' + IC.bk + '뒤로</button><h1 tabindex="-1">오늘 동작</h1>' + lens() + blocks() + dock() + "</div>";
+  }
+  function blocks() {
+    var h = "", names = { catcow: "준비", squat: "근력 1", bridge: "근력 2", plank: "몸통", calf: "종아리", dumbbell: "선택", ham: "유연성", breath: "마무리" };
     M.BLOCKS.forEach(function (b) {
       b = b.filter(function (id) { return !M.MOVES[id].optional || set("opt"); }); if (!b.length) return;
       var head = names[b[0]], s = C.setsOf(S, b[0]);
-      if (head) h += (h.indexOf('class="blk"') > 0 ? "</div>" : "") + '<div class="blk"><div class="blk-h"><h2>' + head + "</h2><span>" + (b.length > 1 ? (s > 1 ? "둘을 번갈아 " : "") + s + "세트씩" : s > 1 ? s + "세트" : "") + "</span></div>";
+      if (head) h += (h.indexOf('class="blk"') >= 0 ? "</div>" : "") + '<div class="blk"><div class="blk-h"><h2>' + head + "</h2><span>" + (b.length > 1 ? (s > 1 ? "둘을 번갈아 " : "") + s + "세트씩" : s > 1 ? s + "세트" : "") + "</span></div>";
       b.forEach(function (id) {
         var x = C.at(S, id), d = C.done(S, id), c = C.count(S, id);
         h += '<button type="button" class="row' + (d ? " done" : "") + '" data-act="move" data-v="' + id + '"><span class="th">' + (x.fig ? svg(x.fig, 1) : '<div class="brth"></div>') + '</span><span class="tx"><span class="nm">' + x.name + '</span><span class="am">' +
           C.amt(x, C.rounds(S)) + (C.ready(S, id) ? ' · <span class="up">다음 단계로 올릴 때</span>' : "") + '</span></span><span class="st">' + (d ? IC.ck : c ? c + "/" + C.setsOf(S, id) : IC.ch) + "</span></button>";
       });
     });
-    h += '</div><div class="dockbar"><button type="button" class="btn' + (all ? " soft" : "") + '" data-act="start">' + (all ? "한 번 더 하기" : run || C.ids(S).some(function (i) { return C.count(S, i); }) ? "이어서 하기 <small>약 " + C.minutes(S, true) + "분 남음</small>" : "운동 시작") + "</button></div></div>";
-    return h;
+    return h + "</div>";
   }
 
   function vMoves() {
@@ -205,7 +245,7 @@
   function say(t) { $("say").textContent = t; }
   // 운동 화면을 여닫는다. 열려 있는 동안 뒤의 화면은 눌리지도 읽히지도 않는다.
   function stage(on) {
-    clearInterval(iv); $("player").hidden = !on; document.body.style.overflow = on ? "hidden" : ""; $("view").inert = $("tabs").inert = on;
+    clearInterval(iv); $("player").hidden = !on; document.body.style.overflow = on ? "hidden" : ""; $("view").inert = $("tabs").inert = on; tint(); if (hero) hero.pause(on);
     if (on) return awake();
     P = null; try { if (wake) wake.release(); } catch (e) {} wake = null;
   }
@@ -329,10 +369,11 @@
   var was = {}; // 이번에 연 동안 단계를 옮기기 전의 「횟수를 채운 날」
   function msg(t) { if ($("msg")) $("msg").textContent = t; }
   document.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-tab]"); if (t) return go({ tab: t.dataset.tab }, t.dataset.tab !== at.tab || !!at.move);
+    var t = e.target.closest("[data-tab]"); if (t) return go({ tab: t.dataset.tab }, t.dataset.tab !== at.tab || !!at.move || !!at.list);
     var b = e.target.closest("[data-act]"); if (!b) return; var a = b.dataset.act, v = b.dataset.v;
     if (a === "start") start();
     else if (a === "mode") { S.v3.set.mode = v; save(); redraw(); }
+    else if (a === "list") go({ tab: "home", list: true }, true);
     else if (a === "move") go({ tab: at.tab, move: v }, true);
     else if (a === "back") history.back();
     else if (a === "level") { // 잘못 눌렀다가 바로 돌아오면 그동안 횟수를 채운 날도 돌려준다

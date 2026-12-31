@@ -75,6 +75,18 @@ h2{margin:32px 0 4px;font-size:var(--f2);font-weight:700;line-height:1.4;letter-
 .fig .db path{stroke:var(--bell);stroke-width:4}.fig .db .w{stroke-width:5}
 
 /* 홈 */
+/* 홈: 운동한 날만큼 자라는 그림이 맨 위에 있고, 그 위로 둥근 종이가 올라온다 */
+.hero{position:relative;overflow:hidden;height:360px;height:clamp(300px,calc(100svh - var(--tab) - 80px - 282px - var(--safe)),470px); /* svh: 주소창이 접힐 때 그림 높이가 흔들리지 않게 */
+  margin:calc(-20px - env(safe-area-inset-top)) calc(-1*var(--sr)) 0 calc(-1*var(--sl));color:#16161a;--sub:rgba(22,22,26,.74);user-select:none;-webkit-user-select:none}
+.hero[data-ink="light"]{color:#fbf4e8;--sub:rgba(251,244,232,.80)}
+.cv{position:absolute;inset:0}
+.hd{position:absolute;top:calc(20px + env(safe-area-inset-top));left:var(--sl);right:var(--sr);pointer-events:none}
+.hd .date,.hd .gr{color:var(--sub)}.hd .gr{margin:4px 0 0;font-size:var(--f5)}
+.hd h1:focus{outline:0}
+.sheet{position:relative;margin:-24px calc(-1*var(--sr)) 0 calc(-1*var(--sl));padding:4px var(--sr) 0 var(--sl);border-radius:var(--r3) var(--r3) 0 0;background:var(--bg)}
+.sheet .week{margin-top:12px}
+.sheet>.row{border-bottom:0;margin-top:8px}
+@media (min-width:600px){.hero{border-radius:var(--r3);margin-left:0;margin-right:0;margin-top:0}.sheet{margin-left:0;margin-right:0;padding-left:0;padding-right:0;margin-top:0;border-radius:0}.hd{left:24px;right:24px}}
 .week{margin:16px 0 0;padding:16px;border-radius:var(--r3);background:var(--card)}
 .wk-t{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .wk-t b{font-size:var(--f2);letter-spacing:-.02em}
@@ -249,6 +261,7 @@ h2{margin:32px 0 4px;font-size:var(--f2);font-weight:700;line-height:1.4;letter-
 <div class="sr" id="say" aria-live="polite"></div>
 <script src="moves.js"></script>
 <script src="core.js"></script>
+<script src="scene.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

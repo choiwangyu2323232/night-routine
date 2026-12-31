@@ -1,7 +1,9 @@
 // 오프라인에서도 열리도록 앱 파일을 저장해 둔다. 앱을 고칠 때마다 VERSION을 올리면 폰에 새 판이 반영된다.
-var VERSION = "v3-11";
+var VERSION = "v3-12";
 var CACHE = "night-routine-" + VERSION;
-var FILES = ["./", "index.html", "moves.js", "core.js", "app.js", "manifest.webmanifest", "pwa-192.png", "pwa-512.png", "pwa-maskable.png", "fonts/NightRoutineSans.woff2"];
+var FILES = ["./", "index.html", "moves.js", "core.js", "scene.js", "app.js", "manifest.webmanifest", "pwa-192.png", "pwa-512.png", "pwa-maskable.png", "fonts/NightRoutineSans.woff2",
+  // 자라는 첫 화면의 그림. 그림을 바꿀 때는 파일 이름도 바꾼다
+  "scene/moon.json", "scene/earth.webp", "scene/moon_base_day.webp", "scene/moon_base_fire.webp", "scene/moon_base_moon.webp", "scene/moon_items_day.webp", "scene/moon_items_fire.webp", "scene/moon_items_moon.webp", "scene/rabbit2_day.webp", "scene/rabbit2_fire.webp", "scene/rabbit_day.webp", "scene/rabbit_fire.webp", "scene/shiba_day.webp", "scene/shiba_fire.webp"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

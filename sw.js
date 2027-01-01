@@ -1,5 +1,5 @@
 // 오프라인에서도 열리도록 앱 파일을 저장해 둔다. 앱을 고칠 때마다 VERSION을 올리면 폰에 새 판이 반영된다.
-var VERSION = "v3-14";
+var VERSION = "v3-15";
 var CACHE = "night-routine-" + VERSION;
 var FILES = ["./", "index.html", "moves.js", "core.js", "scene.js", "app.js", "manifest.webmanifest", "pwa-192.png", "pwa-512.png", "pwa-maskable.png", "fonts/NightRoutineSans.woff2",
   // 자라는 첫 화면의 그림. 그림을 바꿀 때는 파일 이름도 바꾼다
